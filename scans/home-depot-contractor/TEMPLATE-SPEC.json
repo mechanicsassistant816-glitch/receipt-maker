@@ -1,0 +1,28 @@
+{
+  "id": "home-depot-contractor-6574",
+  "canvas": { "widthPx": 576, "heightPx": 1759 },
+  "assets": {
+    "headerBand": { "path": "assets/header-band.png", "widthPx": 576, "heightPx": 132, "source": "crop from scan rows 0-132" },
+    "logoCrop": { "path": "assets/logo-cut.png", "notes": "left lockup only" }
+  },
+  "typography": {
+    "body": {
+      "family": "Share Tech Mono Medium",
+      "file": "assets/fonts/ShareTechMono-Medium.ttf",
+      "sizePx": 11,
+      "lineHeight": 1.13,
+      "letterSpacingEm": -0.02
+    }
+  },
+  "padding": { "topPx": 0, "rightPx": 6, "bottomPx": 12, "leftPx": 7 },
+  "blocks": [
+    { "id": "headerBand", "yPx": 0, "heightPx": 132, "render": "raster" },
+    { "id": "store", "yPx": 132 },
+    { "id": "items", "yPx": 220 },
+    { "id": "totals", "yPx": 340 },
+    { "id": "payment", "yPx": 390 },
+    { "id": "barcode", "yPx": 520 },
+    { "id": "policy", "yPx": 620 },
+    { "id": "survey", "yPx": 720 }
+  ]
+}

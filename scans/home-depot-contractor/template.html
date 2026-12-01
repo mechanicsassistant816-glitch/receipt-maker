@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=576">
+  <title>Home Depot contractor — scan match template</title>
+  <link rel="stylesheet" href="template.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+</head>
+<body class="template-only">
+  <article class="receipt" id="receipt">
+    <img class="hd-header-band" src="assets/header-band.png" width="576" height="132" alt="">
+  </article>
+  <script>
+    const DATA = {
+      street: "702 65TH STREET",
+      phone: "409-744-4895",
+      transLeft: "6574 00057 41376",
+      dateRight: "07/31/18  11:01 AM",
+      checkout: "SELF CHECK OUT",
+      items: [
+        {
+          sku: "885911414104 DW 18GA 1-1/ <A>",
+          desc: 'DW 18GA 1-1/4" BRT STRT BRAD 2.5M',
+          amt: "7.32",
+        },
+        {
+          sku: "851414002261 STRTH WRAP <A,S>",
+          desc: '5"X1000\' STRETCH WRAP',
+          amt: "17.14",
+          sub: "288.57",
+        },
+      ],
+      subtotal: "24.46",
+      tax: "2.02",
+      total: "26.48",
+      last4: "3564",
+      auth: "120223/6574765",
+      aid: "A0000000042203",
+      brand: "US DEBIT",
+      job: "1320",
+      barcode: "65745741376073120188444",
+      barcodeCap: "6574 57 41376 07/31/2018 8444",
+      policyExpires: "10/29/18",
+      surveyId: "2PX3 89615 83098",
+      surveyPw: "18381 83041",
+      surveyFine:
+        "Entries must be completed within 14 days of purchase. Entrants must be 18 or older.",
+    };
+
+    const root = document.getElementById("receipt");
+    const p = (text, cls) => {
+      const el = document.createElement("p");
+      if (cls) el.className = cls;
+      el.textContent = text;
+      root.appendChild(el);
+      return el;
+    };
+
+    p(DATA.street);
+    p(DATA.phone);
+    const meta = document.createElement("p");
+    meta.className = "hd-meta-split";
+    meta.innerHTML = `<span>${DATA.transLeft}</span><span>${DATA.dateRight}</span>`;
+    root.appendChild(meta);
+    p(DATA.checkout, "hd-checkout");
+
+    for (const item of DATA.items) {
+      const block = document.createElement("div");
+      block.className = "hd-item";
+      const row = document.createElement("div");
+      row.className = "hd-item-line1";
+      row.innerHTML = `<span class="hd-item-sku">${item.sku}</span><span class="hd-amt">${item.amt}</span>`;
+      block.appendChild(row);
+      const d = document.createElement("p");
+      d.className = "hd-item-desc";
+      d.textContent = item.desc;
+      block.appendChild(d);
+      if (item.sub) {
+        const sub = document.createElement("p");
+        sub.className = "hd-item-sub";
+        sub.innerHTML = `<span class="hd-amt">${item.sub}</span>`;
+        block.appendChild(sub);
+      }
+      root.appendChild(block);
+    }
+
+    const totals = document.createElement("div");
+    totals.className = "hd-totals";
+    for (const [label, val, grand] of [
+      ["SUBTOTAL", DATA.subtotal, false],
+      ["SALES TAX", DATA.tax, false],
+      ["TOTAL", `$${DATA.total}`, true],
+    ]) {
+      const row = document.createElement("div");
+      row.className = "hd-tot-line" + (grand ? " hd-tot-line--grand" : "");
+      row.innerHTML = `<span>${label}</span><span class="hd-amt">${val}</span>`;
+      totals.appendChild(row);
+    }
+    root.appendChild(totals);
+
+    const pay = document.createElement("div");
+    pay.className = "hd-pay";
+    for (const line of [
+      `XXXXXXXXXXXX${DATA.last4} MASTERCARD`,
+      `USD$ ${DATA.total}`,
+      `AUTH CODE ${DATA.auth}`,
+      `AID ${DATA.aid}`,
+      `P.O.#/JOB NAME: ${DATA.job}`,
+    ]) {
+      pay.appendChild(Object.assign(document.createElement("p"), { textContent: line }));
+    }
+    pay.appendChild(Object.assign(document.createElement("p"), { textContent: DATA.brand }));
+    root.appendChild(pay);
+
+    const bcWrap = document.createElement("div");
+    bcWrap.className = "hd-barcode-wrap";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.classList.add("hd-barcode");
+    bcWrap.appendChild(svg);
+    const cap = document.createElement("p");
+    cap.className = "hd-barcode-cap";
+    cap.textContent = DATA.barcodeCap;
+    bcWrap.appendChild(cap);
+    root.appendChild(bcWrap);
+    JsBarcode(svg, DATA.barcode, {
+      format: "CODE128",
+      displayValue: false,
+      margin: 0,
+      height: 58,
+      width: 1.35,
+    });
+
+    const policy = document.createElement("div");
+    policy.className = "hd-policy";
+    for (const line of [
+      "*************** RETURN POLICY ***************",
+      "POLICY ID  DAYS  POLICY EXPIRES ON",
+      `1        90    ${DATA.policyExpires}`,
+    ]) {
+      policy.appendChild(Object.assign(document.createElement("p"), { textContent: line }));
+    }
+    root.appendChild(policy);
+
+    const survey = document.createElement("div");
+    survey.className = "hd-survey";
+    for (const line of [
+      "******************************** DID WE NAIL IT? ********************************",
+      "Take a short survey for a chance",
+      "TO WIN A $5,000 HOME DEPOT GIFT CARD",
+      "Opine en espanol",
+      "www.homedepot.com/survey",
+      `User ID: ${DATA.surveyId}`,
+      `PASSWORD: ${DATA.surveyPw}`,
+      DATA.surveyFine,
+    ]) {
+      const el = document.createElement("p");
+      if (line === DATA.surveyFine) el.className = "hd-survey-fine";
+      el.textContent = line;
+      survey.appendChild(el);
+    }
+    root.appendChild(survey);
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+{
+  "specVersion": "1.0.0",
+  "document": {
+    "id": "walmart-supercenter-lubbock",
+    "name": "Walmart Supercenter Lubbock Thermal Receipt",
+    "description": "80mm thermal customer receipt measured from Scan_20260905_103056 (deskewed −0.06°, cropped to paper, working copy 576×1333).",
+    "category": "receipt",
+    "sourceScan": {
+      "path": "scans/walmart-supercenter-lubbock/scan.png",
+      "width": 576,
+      "height": 1333,
+      "dpi": 183,
+      "notes": "Working copy scaled from 1216×2814 deskewed crop (≈385 DPI native). Physical paper ≈80mm thermal. Original: original.png / Scan_20260905_103056.jpg."
+    }
+  },
+  "page": {
+    "width": 576,
+    "height": 1333,
+    "unit": "px",
+    "backgroundColor": "#fefefe",
+    "margins": {
+      "top": 68,
+      "right": 78,
+      "bottom": 70,
+      "left": 47
+    },
+    "columns": 37,
+    "gridGutter": 0
+  },
+  "typography": {
+    "survey": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "fontStyle": "normal",
+      "lineHeight": "26.5px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "bodyMono": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "fontStyle": "normal",
+      "lineHeight": "26.5px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "storeCenter": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "fontStyle": "normal",
+      "lineHeight": "26.5px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "promoSans": {
+      "fontFamily": "Arial",
+      "fallback": "Helvetica, sans-serif",
+      "source": "system",
+      "fontSize": "22px",
+      "fontWeight": "800",
+      "fontStyle": "normal",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "tagline": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "700",
+      "fontStyle": "normal",
+      "lineHeight": "26.5px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    }
+  },
+  "colors": {
+    "inkPrimary": "#000000",
+    "paper": "#fefefe",
+    "paperTint": "#fffdf6"
+  },
+  "assets": [
+    {
+      "id": "walmart-wordmark",
+      "path": "scans/walmart-supercenter-lubbock/assets/walmart-wordmark.png",
+      "role": "logo",
+      "width": 257,
+      "height": 56,
+      "format": "png",
+      "description": "Walmart logotype only (no spark). Centered under survey block."
+    }
+  ],
+  "variables": [
+    { "key": "surveyId", "label": "Survey ID", "type": "string", "defaultValue": "7WSY1Q1HK3NM", "required": true },
+    { "key": "storeName", "label": "Store name", "type": "string", "defaultValue": "WM Supercenter", "required": true },
+    { "key": "phone", "label": "Phone", "type": "string", "defaultValue": "806-698-6394", "required": true },
+    { "key": "manager", "label": "Manager", "type": "string", "defaultValue": "Mgr. TBD", "required": false },
+    { "key": "address1", "label": "Street", "type": "string", "defaultValue": "6315 82ND ST", "required": true },
+    { "key": "address2", "label": "City / ST / ZIP", "type": "string", "defaultValue": "LUBBOCK TX 79424", "required": true },
+    { "key": "storeNumber", "label": "ST#", "type": "string", "defaultValue": "04299", "required": true },
+    { "key": "operatorNumber", "label": "OP#", "type": "string", "defaultValue": "009008", "required": true },
+    { "key": "terminalNumber", "label": "TE#", "type": "string", "defaultValue": "08", "required": true },
+    { "key": "transactionNumber", "label": "TR#", "type": "string", "defaultValue": "01687", "required": true },
+    { "key": "tcNumber", "label": "TC#", "type": "string", "defaultValue": "18788360879509583498", "required": true },
+    {
+      "key": "items",
+      "label": "Line items",
+      "type": "array",
+      "required": true,
+      "defaultValue": [
+        { "name": "DR PEPPER", "upc": "078000082400", "price": 2.48, "taxFlag": "X" },
+        { "name": "NRD GUM CLUS", "upc": "079200049050", "price": 1.98, "taxFlag": "X" },
+        { "name": "NK MINI 2PK", "upc": "810162292530", "price": 4.96, "taxFlag": "X" }
+      ]
+    },
+    { "key": "tax1Rate", "label": "TAX1 %", "type": "number", "defaultValue": 8.25, "required": true },
+    { "key": "cardLast4", "label": "Card last 4", "type": "string", "defaultValue": "6307", "required": false },
+    { "key": "accountFlag", "label": "Account flag", "type": "string", "defaultValue": "2", "required": false },
+    { "key": "refNumber", "label": "REF #", "type": "string", "defaultValue": "ULEI36627608", "required": true },
+    { "key": "networkId", "label": "NETWORK ID", "type": "string", "defaultValue": "0005", "required": true },
+    { "key": "approvalCode", "label": "APPL CODE", "type": "string", "defaultValue": "24RPA0", "required": true },
+    { "key": "aid", "label": "AID", "type": "string", "defaultValue": "A0000000042203", "required": true },
+    { "key": "terminalId", "label": "TERMINAL #", "type": "string", "defaultValue": "27105908", "required": true },
+    { "key": "date", "label": "Date", "type": "date", "defaultValue": "2026-08-20", "required": true },
+    { "key": "time", "label": "Time", "type": "string", "defaultValue": "21:40:10", "required": true },
+    { "key": "qrUrl", "label": "Walmart+ QR URL", "type": "string", "defaultValue": "https://www.walmart.com/plus", "required": false }
+  ],
+  "blocks": [
+    {
+      "id": "blk-survey",
+      "role": "header",
+      "bbox": { "x": 47, "y": 68, "width": 451, "height": 50 },
+      "styleToken": "survey",
+      "alignment": "left",
+      "binding": "surveyId",
+      "content": "Give us feedback @ survey.walmart.com / Thank you! ID #:{surveyId}",
+      "confidence": "high"
+    },
+    {
+      "id": "blk-logo",
+      "role": "logo",
+      "bbox": { "x": 149, "y": 128, "width": 257, "height": 57 },
+      "alignment": "center",
+      "confidence": "high",
+      "notes": "Wordmark only; no spark icon on this print."
+    },
+    {
+      "id": "blk-store",
+      "role": "header",
+      "bbox": { "x": 47, "y": 205, "width": 451, "height": 106 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "binding": "storeName,phone,manager,address1,address2",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-store-ids",
+      "role": "text",
+      "bbox": { "x": 73, "y": 298, "width": 449, "height": 22 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "content": "ST# 04299 OP# 009008 TE# 08 TR# 01687",
+      "confidence": "exact",
+      "notes": "37-character line starting at x=73, not the survey left edge."
+    },
+    {
+      "id": "blk-items-sold",
+      "role": "text",
+      "bbox": { "x": 47, "y": 371, "width": 451, "height": 27 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "content": "# ITEMS SOLD {count}",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-tc",
+      "role": "text",
+      "bbox": { "x": 47, "y": 394, "width": 451, "height": 27 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "binding": "tcNumber",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-barcode",
+      "role": "barcode",
+      "bbox": { "x": 178, "y": 415, "width": 228, "height": 110 },
+      "alignment": "center",
+      "binding": "tcNumber",
+      "confidence": "medium",
+      "notes": "Code39 of Walmart base-43 TC payload. Own band under TC#; does not overlap first item."
+    },
+    {
+      "id": "blk-items",
+      "role": "table",
+      "bbox": { "x": 47, "y": 544, "width": 451, "height": 80 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "binding": "items",
+      "confidence": "high",
+      "notes": "13-char name + 12-digit UPC; price + tax flag on the right. First item begins after barcode band."
+    },
+    {
+      "id": "blk-totals",
+      "role": "totals",
+      "bbox": { "x": 47, "y": 634, "width": 451, "height": 133 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "binding": "subtotal,tax1,total",
+      "confidence": "exact",
+      "notes": "Labels only on this scan, 15-col indent (x=231). No amounts. TAX1  8.2500 %."
+    },
+    {
+      "id": "blk-eft",
+      "role": "section",
+      "bbox": { "x": 47, "y": 771, "width": 451, "height": 227 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "binding": "cardLast4,refNumber,networkId,approvalCode,aid,terminalId",
+      "confidence": "high",
+      "notes": "NETWORK ID. 0005 APPL CODE 24RPA0 — APPL as printed on this scan."
+    },
+    {
+      "id": "blk-timestamp",
+      "role": "text",
+      "bbox": { "x": 46, "y": 982, "width": 451, "height": 27 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "content": "08/20/26 … 21:40:10 (full 37-col padLine)",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-qr",
+      "role": "qr",
+      "bbox": { "x": 110, "y": 1033, "width": 330, "height": 130 },
+      "alignment": "left",
+      "binding": "qrUrl",
+      "confidence": "high"
+    },
+    {
+      "id": "blk-tagline",
+      "role": "footer",
+      "bbox": { "x": 47, "y": 1186, "width": 451, "height": 54 },
+      "styleToken": "tagline",
+      "alignment": "center",
+      "content": "Low prices You Can Trust. Every Day.",
+      "confidence": "exact"
+    }
+  ],
+  "qa": {
+    "overlayAlignment": {
+      "recommendedScale": 1.0,
+      "recommendedRotationDeg": 0.0,
+      "recommendedOffsetX": 0,
+      "recommendedOffsetY": 0
+    },
+    "verifiedDate": "2026-09-05",
+    "knownDeviations": [
+      "Body face is Share Tech Mono. A scan-traced pixel font was dropped because it reproduced thermal dropouts.",
+      "This scan has no totals amounts; template omits them unless printTotalsAmounts is true.",
+      "Survey ID is 7WSY1Q1HK3NM (Q and NM confirmed on hires zoom).",
+      "Store / sold / TC / tagline / footer stamp sit on a +32px axis (mid 304.5). ST# starts at x=73.",
+      "Generated Code39 and QR will not cancel the printed symbols in difference mode.",
+      "Footer clock matches the EFT stamp (21:40:10), not +8s."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+html,
+body {
+  margin: 0;
+  background: #fffdf6;
+}
+
+body.template-only {
+  width: 576px;
+  margin: 0 auto;
+}
+
+.receipt {
+  width: 576px;
+  box-sizing: border-box;
+  padding: 20px 16px 28px;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #111;
+  background: #fffdf6;
+}
+
+.hd-logo {
+  width: 38%;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.hd-slogan {
+  text-align: right;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 1px 0;
+}
+
+.hd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hd-amt {
+  text-align: right;
+  min-width: 4.2em;
+}
+
+.hd-center {
+  text-align: center;
+}
+
+.hd-barcode {
+  width: 90%;
+  height: 56px;
+  display: block;
+  margin: 12px auto;
+}

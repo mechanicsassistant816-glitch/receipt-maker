@@ -1,0 +1,33 @@
+import sharp from "sharp";
+
+const src = "scans/lowes-lubbock-live/scan.png";
+const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+const W = info.width;
+const H = info.height;
+const ink = (x, y, t = 110) => data[y * W + x] < t;
+
+const prof = [];
+for (let y = 0; y < H; y++) {
+  let c = 0;
+  for (let x = 28; x < W - 28; x++) if (ink(x, y)) c++;
+  prof.push(c);
+}
+const bands = [];
+let s = -1, blank = 0;
+for (let y = 0; y < H; y++) {
+  if (prof[y] >= 6) { if (s < 0) s = y; blank = 0; }
+  else if (s >= 0) { blank++; if (blank >= 2) { bands.push([s, y - blank]); s = -1; blank = 0; } }
+}
+if (s >= 0) bands.push([s, H - 1]);
+const text = bands.filter(([a, b]) => b - a >= 6);
+console.log("text lines:", text.length);
+const out = text.map(([a, b]) => {
+  let x0 = 1e9, x1 = -1;
+  for (let x = 0; x < W; x++) {
+    let c = 0;
+    for (let y = a; y <= b; y++) if (ink(x, y)) c++;
+    if (c > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  }
+  return `y${a}-${b}(h${b - a + 1}) x${x0}..${x1}(w${x1 - x0 + 1})`;
+});
+console.log(out.join("\n"));

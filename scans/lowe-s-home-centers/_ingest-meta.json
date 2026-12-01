@@ -1,0 +1,14 @@
+{
+ "source": "scan-041.png = page 41 of PSC_2-58_-_Invoices_Part_2.pdf (Kentucky PSC public filing)",
+ "paperBBoxInSource": [
+  250,
+  28,
+  1770,
+  2380
+ ],
+ "deskewDeg": -0.9,
+ "workingSize": [
+  576,
+  891
+ ]
+}

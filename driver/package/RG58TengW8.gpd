@@ -1,0 +1,368 @@
+*%
+*% Copyright (c) 2016 Rld&Gyc Corporation
+*% All Rights Reserved.
+*%
+*%Define: Flg88T
+*Define: Flg58T
+*GPDSpecVersion: "1.2"
+*GPDFileName: "RG58TengW8.GPD"
+*GPDFileVersion: "1.2"
+*Include: "StdNames.gpd"
+*%ModelName: "RG88T"
+*MasterUnits: PAIR(203, 203)
+*%ResourceDLL:"ResRGeng.dll"
+*PrinterType: SERIAL
+*Ifdef: Flg88T
+    *ModelName: "RG88T"
+*Elseifdef: Flg58T    
+    *ModelName: "RG58T"
+*Endif:
+*Feature: Orientation
+{
+    *rcNameID: =ORIENTATION_DISPLAY
+    *DefaultOption: PORTRAIT
+    *Option: PORTRAIT
+    {
+        *rcNameID: =PORTRAIT_DISPLAY
+    }
+    *Option: LANDSCAPE_CC270
+    {
+        *rcNameID: =LANDSCAPE_DISPLAY
+    }
+}
+
+*Feature: InputBin
+{
+   *rcNameID: =PAPER_SOURCE_DISPLAY
+    *DefaultOption: UPPER
+    *Option: UPPER
+    {
+        *rcNameID: =UPPER_TRAY_DISPLAY
+    }
+}
+
+*Feature: Resolution
+{
+    *rcNameID: =RESOLUTION_DISPLAY
+    *DefaultOption: Option1
+    *Option: Option1
+    {
+        *Name: "203 x 203 " =DOTS_PER_INCH
+        *DPI: PAIR(203, 203)
+        *TextDPI: PAIR(203, 203)
+	EXTERN_GLOBAL: *StripBlanks: LIST(TRAILING)
+        *SpotDiameter: 100	
+	*Command: CmdSendBlockData { *Cmd : "<16>" %c{NumOfDataBytes} }
+	
+    }
+}
+*Ifdef: Flg88T
+*Feature: PaperSize
+{
+    *rcNameID: =PAPER_SIZE_DISPLAY
+    *DefaultOption: Option2
+    *Option: Option1
+    {
+	*Name: "80 x 210 mm"
+        *%rcNameID: 141
+        *%OptionID: 141
+        *PageDimensions: PAIR(640, 1680)
+        *PrintableArea: PAIR(576, 1680)	
+        *PrintableOrigin: PAIR(32, 0)
+    }
+    *Option: Option2
+    {
+	*Name: "80 x 297 mm"
+        *%rcNameID: 142
+        *%OptionID: 142
+        *PageDimensions: PAIR(640, 2375)
+        *PrintableArea: PAIR(576, 2375)
+        *PrintableOrigin: PAIR(32, 0)
+    }
+    *Option: Option3
+    {
+	*Name: "80 x 3276 mm"
+        *%rcNameID: 143
+        *%OptionID: 143
+        *PageDimensions: PAIR(640, 26182)
+        *PrintableArea: PAIR(576, 26182)
+        *PrintableOrigin: PAIR(32, 0)
+    }
+    *Option: CUSTOMSIZE
+    {
+        *rcNameID: =USER_DEFINED_SIZE_DISPLAY
+        *MinSize: PAIR(320, 180)
+        *MaxSize: PAIR(640, 32767)
+        *MaxPrintableWidth: 576
+        *MinLeftMargin: 32
+        *CursorOrigin: PAIR(32,0)
+        *CenterPrintable?: TRUE
+    }
+}
+*Elseifdef: Flg58T
+*Feature: PaperSize
+{
+    *rcNameID: =PAPER_SIZE_DISPLAY
+    *DefaultOption: Option2
+    *Option: Option1
+    {
+	*Name: "58 x 210 mm"
+        *%rcNameID: 131
+        *%OptionID: 131
+        *PageDimensions: PAIR(464, 1680)
+        *PrintableArea: PAIR(384, 1680)
+        *PrintableOrigin: PAIR(40, 0)
+    }
+
+    *Option: Option2
+    {
+	*Name: "58 x 297 mm"
+        *%rcNameID: 132
+        *%OptionID: 132
+        *PageDimensions: PAIR(464, 2375)
+        *PrintableArea: PAIR(384, 2375)
+        *PrintableOrigin: PAIR(40, 0)
+    }
+
+    *Option: Option3
+    {
+	*Name: "58 x 3276 mm"
+        *%rcNameID: 133
+        *%OptionID: 133
+        *PageDimensions: PAIR(464, 26182)
+        *PrintableArea: PAIR(384, 26182)
+        *PrintableOrigin: PAIR(40, 0)
+    }
+
+    *Option: CUSTOMSIZE
+    {
+        *rcNameID: =USER_DEFINED_SIZE_DISPLAY
+        *MinSize: PAIR(320, 180)
+        *MaxSize: PAIR(464, 32767)
+        *MaxPrintableWidth: 464
+        *MinLeftMargin: 40
+         *CursorOrigin: PAIR(40,0)
+        *CenterPrintable?: TRUE
+    }
+}
+*Endif:
+*Feature: MoneyBox
+{
+    *%rcNameID: 2
+    *Name: "Drawer"
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: OpenBeforePrint1
+    *Option: NoBox
+    {
+	*Name: "no drawer"
+        *%rcNameID: 151
+        *%OptionID: 151
+ 	*Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: ""			
+        }
+    }
+    *Option: OpenBeforePrint1
+    {
+	*Name: "open 1# drawer before print"
+        *%rcNameID: 152
+        *%OptionID: 152
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<003232>"	
+        }
+    }
+    *Option: OpenBeforePrint2
+    {
+	*Name: "open 2# drawer before print"
+        *%rcNameID: 153
+        *%OptionID: 153
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<013232>"	
+        }
+    }
+    *Option: OpenBeforePrint12
+    {
+	*Name: "open 1#+2# drawer before print"
+        *%rcNameID: 154
+        *%OptionID: 154
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<003232><1B>p<013232>"		
+        }
+    }
+    *Option: OpenAfterPrint1
+    {
+	*Name: "open 1# drawer after print"
+        *%rcNameID: 155
+        *%OptionID: 155
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<003232>" 	
+        }
+    }
+    *Option: OpenAfterPrint2
+    {
+	*Name: "open 2# drawer after print"
+        *%rcNameID: 156
+        *%OptionID: 156
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<013232>" 	
+        }
+    }
+    *Option: OpenAfterPrint12
+    {
+	*Name: "open 1#+2# drawer after print"
+        *%rcNameID: 157
+        *%OptionID: 157
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<003232><1B>p<013232>" 
+        }
+    }
+ }
+
+*Feature: CutPaper
+{
+    *%rcNameID: 1     
+    *Name: "Cutter"	   
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: HalfCut
+    *Option: FeedNoCut
+    {
+	*Name: "Feed,No cut (Doc)"
+        *%rcNameID: 171
+        *%OptionID: 171
+        *Command: CmdStartJob
+        {
+            *Order: DOC_SETUP.1
+            *Cmd: "<1B>@<1D4500><1D>D<01><1D>Vc<03AF>"            	
+        }
+	*Command: CmdEndJob
+	{
+	    *Order: JOB_FINISH.1
+   	    *Cmd: "<1501><1D>D<00>"
+	}
+    }
+    *Option: NoFeedNoCut
+    {
+        *Name: "No feed,No cut (Doc)"
+        *%rcNameID: 172
+        *%OptionID: 172
+        *Command: CmdStartJob
+        {
+            *Order: DOC_SETUP.1
+            *Cmd: "<1B>@<1D4500><1D>D<01><1D>Vc<0000>"	
+        }
+	*Command: CmdEndJob
+	{
+	    *Order: JOB_FINISH.1
+   	    *Cmd: "<1501><1D>D<00>"
+	}
+    }
+    *Option: HalfCut
+    {
+        *Name: "Part cut (Doc)"
+        *%rcNameID: 173
+        *%OptionID: 173
+        *Command: CmdStartJob
+        {
+            *Order: DOC_SETUP.1
+            *Cmd: "<1B>@<1D4500><1D>D<01><1D>Vc<04> "		
+	}
+	*Command: CmdEndJob
+	{
+            *Order: JOB_FINISH.1
+   	    *Cmd: "<1501><1D>V<6D><1D>D<00>"
+        }
+    }
+    *Option: FullCut
+    {
+        *Name: "Full cut (Doc)"
+        *%rcNameID: 174
+        *%OptionID: 174
+        *Command: CmdStartJob
+        {
+            *Order: DOC_SETUP.1
+            *Cmd: "<1B>@<1D4500><1D>D<01><1D>Vc<05> "	
+	}
+	*Command: CmdEndJob
+	{
+	    *Order: JOB_FINISH.1
+   	    *Cmd: "<1501><1D>V<6D><1D>D<00>"	
+        }
+    }
+    *Option: PageHalfCut
+    {
+        *Name: "No feed,Cut (Page)"
+        *%rcNameID: 175
+        *%OptionID: 175
+        *Command: CmdStartJob
+        {
+            *Order: DOC_SETUP.1
+            *Cmd: "<1B>@<1D4500><1D>D<01><1D>Vc<04> "	
+	}
+	*Command: CmdSelect
+	{
+	    *Order: PAGE_FINISH.1
+    	    *Cmd: "<1501><1D>V<6D>" 	
+        }
+	*Command: CmdEndJob
+	{
+	    *Order: JOB_FINISH.1
+   	    *Cmd: "<1D>D<00>"	
+        }
+    }    
+}
+
+*Command: CmdStartJob
+{
+    	*Order: JOB_SETUP.1
+    	*Cmd: ""
+}
+*Command: CmdStartPage
+{
+    	*Order: PAGE_SETUP.1
+    	*Cmd: ""
+}
+*Command: CmdEndPage
+{
+	*Order: PAGE_FINISH.2
+	*Cmd: ""    
+}
+*Command: CmdEndJob
+{
+	*Order: JOB_FINISH.2
+   	*Cmd: ""
+}
+
+
+*RotateCoordinate?: FALSE
+*RotateRaster?: FALSE
+*RotateFont?: FALSE
+*TextCaps: LIST(TC_CR_90,TC_UA_ABLE)
+*MemoryUsage: LIST(FONT, RASTER, VECTOR)
+*CursorXAfterCR: AT_CURSOR_X_ORIGIN	*%AT_PRINTABLE_X_ORIGIN
+*BadCursorMoveInGrxMode: LIST(X_PORTRAIT,Y_LANDSCAPE)
+*XMoveThreshold: 0
+*YMoveThreshold: 0
+*YMoveUnit: 203
+*XMoveUnit: 203
+*Command: CmdYMoveRelDown { *Cmd : "<15>" %c[0,255]{max_repeat(DestYRel )} }
+*EjectPageWithFF?: TRUE
+*OutputDataFormat: H_BYTE
+*OptimizeLeftBound?: FALSE
+*CursorXAfterSendBlockData: AT_GRXDATA_ORIGIN
+*CursorYAfterSendBlockData: NO_MOVE	*%AUTO_INCREMENT
+*Command: CmdCR { *Cmd : "" }
+*Command: CmdLF { *Cmd : "" }
+*Command: CmdFF { *Cmd : "" }

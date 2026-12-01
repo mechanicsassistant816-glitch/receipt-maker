@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chicken Express League City — ticket template</title>
+  <link rel="stylesheet" href="template.css">
+</head>
+<body class="template-only">
+  <article class="receipt" id="receipt" aria-label="Chicken Express ticket"></article>
+  <script>
+    const COLS = 40;
+    const DATA = {
+      storeName: "CHICKEN EXPRESS",
+      address1: "1806 E Main St.",
+      address2: "League City, TX 77573",
+      phone: "281-316-2804",
+      registerNumber: "1",
+      orderNumber: "163",
+      dateLabel: "1/29/2019",
+      timeLabel: "4:26 PM",
+      paid: true,
+      hereMark: "++++ HERE ++++",
+      seat: "1",
+      items: [
+        { qty: "<3pc>", name: "CHICK COMB", modifiers: ["BREAST", "THIGH", "LEG", "REG OKRA", "BISC"], ruleAfter: true },
+        { qty: "(2)", name: "LRG COUNTER", modifiers: [], ruleAfter: true },
+        { qty: "<4>", name: "TENDER COMBO", modifiers: ["<4> REGULAR", "REG GREEN BEANS", "BISC"], ruleAfter: false },
+      ],
+      total: "17.37",
+    };
+
+    function padLine(left, right, width) {
+      const gap = width - left.length - right.length;
+      if (gap <= 0) {
+        const keep = Math.max(1, width - right.length - 1);
+        return `${left.slice(0, keep)} ${right}`.slice(0, width);
+      }
+      return `${left}${" ".repeat(gap)}${right}`;
+    }
+
+    function itemHead(item) {
+      const qty = String(item.qty || "").trim();
+      const name = String(item.name || "").trim();
+      if (!qty) return name;
+      if (!name) return qty;
+      return qty.endsWith(">") && !qty.includes(" ") ? `${qty}${name}` : `${qty} ${name}`;
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    const itemHtml = DATA.items.map((item) => {
+      const lines = [itemHead(item), ...item.modifiers.map((m) => `  ${m}`)];
+      const rule = item.ruleAfter ? `<p class="ce-rule">${"-".repeat(COLS)}</p>` : "";
+      return `<p class="ce-item">${esc(lines.join("\n"))}</p>${rule}`;
+    }).join("");
+
+    const total = Number.parseFloat(DATA.total);
+    const totalText = padLine("", `TOTAL: $${total.toFixed(2)}`, COLS);
+
+    document.getElementById("receipt").innerHTML = `
+      <div class="ce-logo"><img src="assets/logo.png" width="325" height="114" alt=""></div>
+      <p class="ce-store">${esc(`** ${DATA.storeName} **`)}
+${esc(DATA.address1)}
+${esc(DATA.address2)}
+${esc(`PH: ${DATA.phone}`)}</p>
+      <p class="ce-stars ce-center">${"*".repeat(COLS)}</p>
+      <p class="ce-pre ce-register">${esc(padLine(`REGISTER #${DATA.registerNumber}`, DATA.dateLabel, COLS))}
+${esc(padLine(`Ordr#${DATA.orderNumber}`, DATA.timeLabel, COLS))}</p>
+      ${DATA.paid ? `<p class="ce-paid ce-center">*** PAID ***</p>` : ""}
+      <p class="ce-here ce-center">${esc(DATA.hereMark)}</p>
+      <p class="ce-seat ce-center">${esc(`*** Seat ${DATA.seat} ***`)}</p>
+      <div class="ce-items">${itemHtml}</div>
+      <p class="ce-total ce-pre">${esc(totalText)}</p>
+    `;
+  </script>
+</body>
+</html>

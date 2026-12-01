@@ -1,0 +1,81 @@
+/* Standalone overlay QA — matches app .lw-* layout at 576px canvas width */
+html,
+body {
+  margin: 0;
+  background: #fffdf6;
+}
+
+body.template-only {
+  width: 576px;
+  margin: 0 auto;
+}
+
+.receipt {
+  width: 576px;
+  box-sizing: border-box;
+  padding: 24px 20px 32px;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 22px;
+  line-height: 1.22;
+  color: #111;
+  background: #fffdf6;
+}
+
+.lw-center {
+  text-align: center;
+  margin: 0;
+}
+
+.lw-sale {
+  margin: 12px 0 4px;
+}
+
+.lw-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lw-amt {
+  text-align: right;
+  min-width: 4.5em;
+}
+
+.lw-disc {
+  display: grid;
+  grid-template-columns: 5em 1fr 4.5em;
+}
+
+.lw-each {
+  text-align: right;
+}
+
+.lw-tot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.lw-tot span:last-child {
+  min-width: 4.5em;
+  text-align: right;
+}
+
+.lw-pay p,
+.lw-stamp,
+.lw-exclude {
+  text-align: left;
+  margin: 2px 0;
+}
+
+.lw-legal p {
+  text-align: center;
+  margin: 1px 0;
+  font-size: 0.92em;
+}
+
+.lw-mark {
+  width: 72%;
+  display: block;
+  margin: 0 auto 16px;
+}

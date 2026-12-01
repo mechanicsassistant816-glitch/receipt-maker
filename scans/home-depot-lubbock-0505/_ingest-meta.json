@@ -1,0 +1,19 @@
+{
+  "source": "Kentucky PSC Case 2022-00432 exhibit PSC 3-9(c) Part 11 (public filing).",
+  "pdf": "_src\\kentucky-psc\\PSC_3-9c_Part_11.pdf",
+  "pageIndex": 122,
+  "workingSize": [
+    576,
+    2262
+  ],
+  "deskewDeg": -0.9,
+  "merchantDefaultsLubbock": {
+    "templateName": "The Home Depot \u2014 Lubbock #0505 (West Loop)",
+    "storeName": "THE HOME DEPOT",
+    "storeNumber": "0505",
+    "address1": "5801 W LOOP 289",
+    "address2": "LUBBOCK, TX 79414",
+    "phone": "8067881484"
+  },
+  "layoutReferenceFrom": "THE HOME DEPOT (KY store on scan)"
+}

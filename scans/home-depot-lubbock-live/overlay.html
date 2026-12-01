@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Overlay QA — Home Depot Lubbock live</title>
+  <style>
+    html, body { margin: 0; background: #111; color: #ddd; font-family: system-ui, sans-serif; }
+    .bar { display: flex; gap: 12px; padding: 8px 12px; background: #1b1b1b; flex-wrap: wrap; align-items: center; }
+    .stage { position: relative; width: 576px; height: 841px; margin: 16px auto; background: #fff; }
+    iframe, .scan { position: absolute; inset: 0; width: 576px; height: 841px; border: 0; }
+    .scan { pointer-events: none; object-fit: fill; mix-blend-mode: difference; opacity: 1; }
+  </style>
+</head>
+<body>
+  <p class="bar"><strong>576×841</strong> — difference blend. Tune template.css until flat gray.</p>
+  <div class="stage">
+    <iframe src="template.html"></iframe>
+    <img class="scan" src="scan.png" alt="">
+  </div>
+</body>
+</html>

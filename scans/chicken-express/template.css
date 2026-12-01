@@ -1,0 +1,137 @@
+@font-face {
+  font-family: "Receipt Mono";
+  src: url("./assets/fonts/ShareTechMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --page-width: 576px;
+  --page-height: 960px;
+  --page-pad-top: 102px;
+  --page-pad-right: 40px;
+  --page-pad-bottom: 40px;
+  --page-pad-left: 32px;
+  --content-width: 504px;
+  --font-body: "Receipt Mono", "Share Tech Mono", "Courier New", ui-monospace, monospace;
+  --font-size: 22px;
+  --line-height: 24px;
+  --tracking: 0px;
+  --ink: #000000;
+  --paper: #f7f6f2;
+  --logo-width: 325px;
+  --logo-height: 114px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #d7d2c8;
+}
+
+body.template-only {
+  background: var(--paper);
+  margin: 0;
+}
+
+.receipt {
+  width: var(--page-width);
+  min-height: var(--page-height);
+  padding: var(--page-pad-top) var(--page-pad-right) var(--page-pad-bottom) var(--page-pad-left);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--font-size);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: var(--line-height);
+  letter-spacing: var(--tracking);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: none;
+}
+
+.ce-logo {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 10px;
+  line-height: 0;
+}
+
+.ce-logo img {
+  width: var(--logo-width);
+  height: var(--logo-height);
+  object-fit: contain;
+  display: block;
+}
+
+.ce-center,
+.ce-pre {
+  margin: 0;
+  white-space: pre;
+  font: inherit;
+  letter-spacing: var(--tracking);
+}
+
+.ce-center {
+  text-align: center;
+}
+
+.ce-pre {
+  text-align: left;
+}
+
+.ce-store {
+  text-align: center;
+  white-space: pre;
+  margin: 0 0 8px;
+}
+
+.ce-stars {
+  margin: 4px 0 18px;
+  text-align: center;
+}
+
+.ce-register {
+  margin: 0;
+}
+
+.ce-paid,
+.ce-here,
+.ce-seat {
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+.ce-seat {
+  margin-top: 22px;
+}
+
+.ce-items {
+  margin-top: 8px;
+}
+
+.ce-item {
+  margin: 0;
+  white-space: pre;
+}
+
+.ce-rule {
+  margin: 0;
+  white-space: pre;
+}
+
+.ce-total {
+  margin-top: 10px;
+  text-align: left;
+  white-space: pre;
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overlay QA — Walmart Supercenter Lubbock</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd; font-family: system-ui, sans-serif; }
+    .bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: #1b1b1b; font-size: 13px; }
+    .bar button, .bar select { background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 4px 8px; }
+    .stage { position: relative; width: 576px; height: 1333px; margin: 16px auto; background: #fff; }
+    iframe, .scan { position: absolute; inset: 0; width: 576px; height: 1333px; border: 0; }
+    .scan { pointer-events: none; }
+    .hint { padding: 0 12px 12px; font-size: 12px; color: #888; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>Onion-skin QA</strong>
+    <label>Blend
+      <select id="blend">
+        <option value="difference" selected>difference</option>
+        <option value="multiply">multiply</option>
+        <option value="normal">normal</option>
+      </select>
+    </label>
+    <label>Opacity <input id="opacity" type="range" min="0" max="100" value="100"></label>
+    <button id="toggle" type="button">Toggle scan (Space)</button>
+    <span id="status">difference 100%</span>
+  </div>
+  <p class="hint">Pitch-black difference = match. Bright fringes = size, tracking, or block gap errors. Barcode is a separate band under TC# and must not sit on the first item.</p>
+  <div class="stage">
+    <iframe id="frame" title="Template"></iframe>
+    <img class="scan" id="scan" src="scan.png" alt="Scan overlay">
+  </div>
+  <script>
+    document.getElementById("frame").src = "template.html?t=" + Date.now();
+    const scan = document.getElementById("scan");
+    const blend = document.getElementById("blend");
+    const opacity = document.getElementById("opacity");
+    const status = document.getElementById("status");
+    let visible = true;
+    function apply() {
+      scan.style.display = visible ? "block" : "none";
+      scan.style.mixBlendMode = blend.value;
+      scan.style.opacity = String(Number(opacity.value) / 100);
+      status.textContent = `${blend.value} ${opacity.value}% ${visible ? "on" : "off"}`;
+    }
+    blend.onchange = apply;
+    opacity.oninput = apply;
+    document.getElementById("toggle").onclick = () => { visible = !visible; apply(); };
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); visible = !visible; apply(); }
+      if (e.key === "d") { blend.value = "difference"; opacity.value = "100"; apply(); }
+      if (e.key === "m") { blend.value = "multiply"; opacity.value = "50"; apply(); }
+      if (e.key === "n") { blend.value = "normal"; opacity.value = "45"; apply(); }
+    });
+    apply();
+  </script>
+</body>
+</html>

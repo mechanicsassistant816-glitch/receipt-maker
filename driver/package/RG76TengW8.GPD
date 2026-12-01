@@ -1,0 +1,380 @@
+*%
+*% Copyright (c) 2016 Rld&Gyc Corporation
+*% All Rights Reserved.
+*%
+
+*GPDSpecVersion: "1.2"
+*GPDFileName: "RG76TengW8.GPD"
+*GPDFileVersion: "1.2"
+*Include: "StdNames.gpd"
+*ModelName: "RG76T"
+*MasterUnits: PAIR(160, 144)
+*%ResourceDLL:"ResRGeng.dll"
+*PrinterType: SERIAL
+
+*Feature: Orientation
+{
+    *rcNameID: =ORIENTATION_DISPLAY
+    *DefaultOption: PORTRAIT
+    *Option: PORTRAIT
+    {
+        *rcNameID: =PORTRAIT_DISPLAY
+    }
+    *Option: LANDSCAPE_CC270
+    {
+        *rcNameID: =LANDSCAPE_DISPLAY
+    }
+}
+
+*Feature: InputBin
+{
+   *rcNameID: =PAPER_SOURCE_DISPLAY
+    *DefaultOption: UPPER
+    *Option: UPPER
+    {
+        *rcNameID: =UPPER_TRAY_DISPLAY
+    }
+}
+
+*Feature: Resolution
+{
+    *rcNameID: =RESOLUTION_DISPLAY
+    *DefaultOption: QuaHigh
+    *Option: QuaHigh
+    {
+        *Name: "160 x 144 " =DOTS_PER_INCH
+        *DPI: PAIR(160, 144)
+        *TextDPI: PAIR(160, 144)
+        *PinsPerLogPass: 16
+        *PinsPerPhysPass: 8
+        EXTERN_GLOBAL: *StripBlanks: LIST(TRAILING)
+        *SpotDiameter: 140
+        *Command: CmdSendBlockData { *Cmd : "<1B>*<01>" %l{NumOfDataBytes} }
+    }
+    *Option: QuaMidum
+    {
+        *Name: "160 x 72 " =DOTS_PER_INCH
+        *DPI: PAIR(160, 72)
+        *TextDPI: PAIR(160, 72)
+        *PinsPerLogPass: 8
+        *PinsPerPhysPass: 8
+        EXTERN_GLOBAL: *StripBlanks: LIST(TRAILING)
+        *SpotDiameter: 140
+        *Command: CmdSendBlockData { *Cmd : "<1B>*<01>" %l{NumOfDataBytes} }
+    }
+    *Option: QuaLow
+    {
+        *Name: "80 x 72 " =DOTS_PER_INCH
+        *DPI: PAIR(80, 72)
+        *TextDPI: PAIR(80, 72)
+        *PinsPerLogPass: 8
+        *PinsPerPhysPass: 8
+        EXTERN_GLOBAL: *StripBlanks: LIST(TRAILING)
+        *SpotDiameter: 140
+        *Command: CmdSendBlockData { *Cmd : "<1B>*<00>" %l{NumOfDataBytes} }
+    }
+}
+*Feature: PaperSize
+{
+    *rcNameID: =PAPER_SIZE_DISPLAY
+    *DefaultOption: Option2
+    *Option: Option1
+    {
+	*Name: "76 x 210 mm"
+        *%rcNameID: 146
+        *%OptionID: 146
+        *PageDimensions: PAIR(400, 1191)
+        *PrintableArea: PAIR(400, 1191)
+        *PrintableOrigin: PAIR(0, 0)
+    }
+    *Option: Option2
+    {
+	*Name: "76 x 297 mm"
+        *%rcNameID: 145
+        *%OptionID: 145
+        *PageDimensions: PAIR(400, 1684)
+        *PrintableArea: PAIR(400, 1684)
+        *PrintableOrigin: PAIR(0, 0)
+    }
+    *Option: Option3
+    {
+	*Name: "76 x 3276 mm"
+        *%rcNameID: 144
+        *%OptionID: 144        
+	*PageDimensions: PAIR(400, 18573)
+        *PrintableArea: PAIR(400, 18573)
+        *PrintableOrigin: PAIR(0, 0)
+    }
+    *Option: CUSTOMSIZE
+    {
+        *rcNameID: =USER_DEFINED_SIZE_DISPLAY
+        *MinSize: PAIR(200, 200)
+        *MaxSize: PAIR(400, 32767)
+        *MaxPrintableWidth: 400
+        *MinLeftMargin: 0
+        *CenterPrintable?: TRUE
+    }
+}
+*Feature: MoneyBox
+{
+    *Name: "Drawer"
+    *%rcNameID: 2
+    *%Name: "Money box"
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: OpenBeforePrint1
+    *Option: NoBox
+    {
+	*Name: "no drawer"
+        *%rcNameID: 151
+        *%OptionID: 151
+ 	*Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: ""			
+        }
+    }
+    *Option: OpenBeforePrint1
+    {
+	*Name: "open 1# drawer before print"
+        *%rcNameID: 152
+        *%OptionID: 152
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<003232>"	
+        }
+    }
+    *Option: OpenBeforePrint2
+    {
+	*Name: "open 2# drawer before print"
+        *%rcNameID: 153
+        *%OptionID: 153
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<013232>"	
+        }
+    }
+    *Option: OpenBeforePrint12
+    {
+	*Name: "open 1#+2# drawer before print"
+        *%rcNameID: 154
+        *%OptionID: 154
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2
+            *Cmd: "<1B>p<003232><1B>p<013232>"		
+        }
+    }
+    *Option: OpenAfterPrint1
+    {
+	*Name: "open 1# drawer after print"
+        *%rcNameID: 155
+        *%OptionID: 155
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<003232>" 	
+        }
+    }
+    *Option: OpenAfterPrint2
+    {
+	*Name: "open 2# drawer after print"
+        *%rcNameID: 156
+        *%OptionID: 156
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<013232>" 	
+        }
+    }
+    *Option: OpenAfterPrint12
+    {
+	*Name: "open 1#+2# drawer after print"
+        *%rcNameID: 157
+        *%OptionID: 157
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.3
+            *Cmd: "<1B>p<003232><1B>p<013232>" 
+        }
+    }
+ }
+*Feature: PaperType	
+{
+    *Name: "Paper"
+    *%rcNameID: 4
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: standardpaper
+    *Option: standardpaper
+    {
+	*Name: "Standard"
+        *%rcNameID: 191
+        *%OptionID: 191
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2            
+	    *Cmd: ""
+        }
+    }
+    *Option: Blackmarkpaper
+    {
+	*Name: "Black Mark"
+        *%rcNameID: 192
+        *%OptionID: 192
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.2            
+            *Cmd: "<1D0C>"
+        }
+    }
+}
+*Feature: CutPaper
+{
+    *Name: "Cutter"
+    *%rcNameID: 1        
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: HalfCut
+    *Option: FeedNoCut
+    {
+	*Name: "Feed,No cut (Doc)"
+        *%rcNameID: 171
+        *%OptionID: 171
+	*switch: PaperType
+        {
+            *case: standardpaper
+            {
+        	*Command: CmdSelect
+        	{
+            		*Order: JOB_FINISH.2			
+            		*Cmd: "<1B>J<AA>"            
+        	}
+	    }
+	    *case: Blackmarkpaper
+            {
+		*Command: CmdSelect
+        	{
+            		*Order: JOB_FINISH.2
+            		*Cmd: "<1D>VB<00>"
+        	}
+	    }
+	}       
+    }
+    *Option: NoFeedNoCut
+    {
+	*Name: "No feed,No cut (Doc)"
+        *%rcNameID: 172
+        *%OptionID: 172
+	*switch: PaperType
+        {
+	    *case: Blackmarkpaper
+            {
+		*Command: CmdSelect
+        	{
+            	    *Order: JOB_FINISH.2
+            	    *Cmd: "<1D>VB<00>"
+        	}
+	    }	
+	}        
+    }
+    *Option: HalfCut
+    {
+	*Name: "Part cut (Doc)"
+        *%rcNameID: 173
+        *%OptionID: 173
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.2
+            *Cmd: "<1D>VB<00>"
+        }
+    }
+    *Option: FullCut
+    {
+	*Name: "Full cut (Doc)"
+        *%rcNameID: 174
+        *%OptionID: 174
+        *Command: CmdSelect
+        {
+            *Order: JOB_FINISH.2
+            *Cmd: "<1D>VA<00>"
+        }
+    }
+    *Option: PageHalfCut
+    {
+	*Name: "No feed,Cut (Page)"
+        *%rcNameID: 175
+        *%OptionID: 175
+        *Command: CmdSelect
+        {
+            *Order: PAGE_FINISH.2
+            *Cmd: "<1D>VB<00>"
+        }
+    }    
+}
+*Feature: PrintMode
+{
+    *Name: "Dirction"
+    *%rcNameID: 3
+    *FeatureType: PRINTER_PROPERTY
+    *DefaultOption: Option2
+    *Option: Option1
+    {
+	*Name: "Single direction"
+        *%rcNameID: 201
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.4
+            *Cmd: "<1B>U<01>"
+        }
+    }
+    *Option: Option2
+    {
+	*Name: "Bidirection"
+        *%rcNameID: 202
+        *Command: CmdSelect
+        {
+            *Order: DOC_SETUP.4
+            *Cmd: "<1B>U<00>"
+        }
+    }
+}
+
+*Command: CmdStartDoc
+{
+    *Order: DOC_SETUP.1
+    *Cmd: "<1B>@"
+}
+*Command: CmdStartPage
+{
+    *Order: PAGE_SETUP.1
+    *Cmd: ""			
+}
+*Command: CmdEndPage
+{
+    *Order: PAGE_FINISH.1
+    *Cmd: "<0D0A>"		
+}
+*Command: CmdEndJob
+{
+    *Order: JOB_FINISH.1
+    *Cmd: "<1B>J<0F>"	
+}
+*RotateCoordinate?: FALSE
+*RotateRaster?: FALSE
+*RotateFont?: FALSE
+*TextCaps: LIST(TC_CR_90,TC_UA_ABLE)
+*MemoryUsage: LIST(FONT, RASTER, VECTOR)
+*CursorXAfterCR: AT_CURSOR_X_ORIGIN	*%AT_PRINTABLE_X_ORIGIN
+*BadCursorMoveInGrxMode: LIST(X_PORTRAIT,Y_LANDSCAPE)
+*XMoveThreshold: 0
+*YMoveThreshold: 0
+*YMoveUnit: 144
+*Command: CmdYMoveRelDown { *Cmd : "<1B>J" %c[0,255]{max_repeat(DestYRel)} }
+*EjectPageWithFF?: TRUE
+*OutputDataFormat: V_BYTE
+*OptimizeLeftBound?: FALSE
+*CursorXAfterSendBlockData: AT_GRXDATA_ORIGIN
+*CursorYAfterSendBlockData: NO_MOVE	*%AUTO_INCREMENT
+*Command: CmdCR { *Cmd : "<0D00>" }
+*Command: CmdLF { *Cmd : "" }
+*Command: CmdFF { *Cmd : "" }

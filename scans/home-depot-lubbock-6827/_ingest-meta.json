@@ -1,0 +1,19 @@
+{
+  "source": "Same layout reference as West Loop; merchant block seeded for East Lubbock #6827.",
+  "pdf": "_src\\kentucky-psc\\PSC_3-9c_Part_11.pdf",
+  "pageIndex": 122,
+  "workingSize": [
+    576,
+    2262
+  ],
+  "deskewDeg": -0.9,
+  "merchantDefaultsLubbock": {
+    "templateName": "The Home Depot \u2014 Lubbock #6827 (East)",
+    "storeName": "THE HOME DEPOT",
+    "storeNumber": "6827",
+    "address1": "2615 50TH STREET",
+    "address2": "LUBBOCK, TX 79413",
+    "phone": "8067914102"
+  },
+  "layoutReferenceFrom": "THE HOME DEPOT (KY store on scan)"
+}

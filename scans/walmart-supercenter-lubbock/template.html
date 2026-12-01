@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walmart Supercenter Lubbock — receipt template</title>
+  <link rel="stylesheet" href="template.css">
+</head>
+<body class="template-only">
+  <article class="receipt" id="receipt" aria-label="Receipt template"></article>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script>
+    const COLS = 37;
+    const NAME_COLS = 13;
+    const CODE39 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
+
+    const DATA = {
+      surveyId: "7WSY1Q1HK3NM",
+      printTotalsAmounts: false,
+      storeName: "WM Supercenter",
+      phone: "806-698-6394",
+      manager: "Mgr. TBD",
+      address1: "6315 82ND ST",
+      address2: "LUBBOCK TX 79424",
+      storeNumber: "04299",
+      operatorNumber: "009008",
+      terminalNumber: "08",
+      transactionNumber: "01687",
+      tcNumber: "18788360879509583498",
+      items: [
+        { name: "DR PEPPER", upc: "078000082400", price: 2.48, taxFlag: "X" },
+        { name: "NRD GUM CLUS", upc: "079200049050", price: 1.98, taxFlag: "X" },
+        { name: "NK MINI 2PK", upc: "810162292530", price: 4.96, taxFlag: "X" },
+      ],
+      tax1Rate: 8.25,
+      cardLast4: "6307",
+      accountFlag: "2",
+      refNumber: "ULEI36627608",
+      networkId: "0005",
+      approvalCode: "24RPA0",
+      aid: "A0000000042203",
+      terminalId: "27105908",
+      date: "2026-08-20",
+      time: "21:40:10",
+      qrUrl: "https://www.walmart.com/plus",
+    };
+
+    function digitsOnly(value) {
+      return String(value).replace(/\D/g, "");
+    }
+
+    function normalizeTc(value) {
+      return digitsOnly(value).padEnd(20, "0").slice(0, 20);
+    }
+
+    function formatTc(value) {
+      return normalizeTc(value).replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+    }
+
+    function padLine(left, right, width) {
+      const gap = width - left.length - right.length;
+      if (gap <= 0) {
+        const keep = Math.max(1, width - right.length - 1);
+        return `${left.slice(0, keep)} ${right}`.slice(0, width);
+      }
+      return `${left}${" ".repeat(gap)}${right}`;
+    }
+
+    function rightTotalsLine(label, amount, width) {
+      const right = `${amount}  `;
+      const amountStart = width - right.length;
+      const gutter = 5;
+      const labelEnd = amountStart - gutter;
+      if (label.length > labelEnd) return padLine(label, right, width);
+      const start = labelEnd - label.length;
+      return `${" ".repeat(start)}${label}${" ".repeat(gutter)}${right}`;
+    }
+
+    function formatItemLine(item, width) {
+      const price = `${Number(item.price).toFixed(2)} ${item.taxFlag}`;
+      const upc = digitsOnly(item.upc).padStart(12, "0").slice(-12);
+      const name = String(item.name).toUpperCase().slice(0, NAME_COLS).padEnd(NAME_COLS);
+      return padLine(`${name}${upc}`, price, width);
+    }
+
+    function encodeWalmartTcBarcode(tcNumber) {
+      const digits = normalizeTc(tcNumber);
+      let n = 20n * 10n ** 24n + BigInt(digits) + 10n * 43n ** 15n;
+      let out = "";
+      while (n > 0n) {
+        out = CODE39[Number(n % 43n)] + out;
+        n /= 43n;
+      }
+      return out || "0";
+    }
+
+    function formatStamp(date, time) {
+      const [y, m, d] = date.split("-");
+      const left = y && m && d ? `${m}/${d}/${y.slice(2)}` : date;
+      return padLine(left, time, COLS);
+    }
+
+    function totalsLabelLine(label, amount, printAmount, width) {
+      const indent = " ".repeat(15);
+      if (!printAmount) return `${indent}${label}`;
+      return rightTotalsLine(label, amount, width);
+    }
+
+    function computeTotals(data) {
+      const subtotal = data.items.reduce((s, item) => s + Number(item.price), 0);
+      const tax1 = Math.round(subtotal * (data.tax1Rate / 100) * 100) / 100;
+      const total = Math.round((subtotal + tax1) * 100) / 100;
+      return {
+        subtotal: Math.round(subtotal * 100) / 100,
+        tax1,
+        total,
+        count: data.items.length,
+      };
+    }
+
+    function applyTracking() {
+      const receipt = document.getElementById("receipt");
+      const probe = document.createElement("span");
+      probe.className = "track";
+      probe.style.cssText = "visibility:hidden;position:absolute;letter-spacing:0;white-space:pre";
+      probe.textContent = "0".repeat(COLS);
+      receipt.appendChild(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      const tracking = (451 - w) / Math.max(1, COLS - 1);
+      receipt.style.setProperty("--tracking", `${tracking}px`);
+    }
+
+    function render(data) {
+      const totals = computeTotals(data);
+      const taxLabel = `TAX1  ${data.tax1Rate.toFixed(4)} %`;
+      const stamp = formatStamp(data.date, data.time);
+      const itemCount = totals.count;
+      const qr = qrcode(0, "M");
+      qr.addData(data.qrUrl);
+      qr.make();
+      const qrSvg = qr.createSvgTag({
+        cellSize: 3,
+        margin: 0,
+        scalable: true,
+      });
+
+      document.getElementById("receipt").innerHTML = `
+        <p class="pre left track survey">Give us feedback @ survey.walmart.com
+Thank you! ID #:${data.surveyId}</p>
+        <div class="logo-wrap">
+          <img class="logo" src="assets/walmart-wordmark.png" alt="Walmart" width="257" height="57">
+        </div>
+        <p class="pre center track store">${data.storeName}
+${data.phone} ${data.manager}
+${data.address1}
+${data.address2}</p>
+        <p class="pre left track ids">ST# ${data.storeNumber} OP# ${data.operatorNumber} TE# ${data.terminalNumber} TR# ${data.transactionNumber}</p>
+        <p class="center track sold"># ITEMS SOLD ${itemCount}</p>
+        <p class="center track tc">TC# ${formatTc(data.tcNumber)}</p>
+        <div class="barcode-slot" aria-hidden="true">
+          <svg id="tc-barcode"></svg>
+        </div>
+        <div class="items">
+          ${data.items
+            .map(
+              (item) =>
+                `<p class="pre left track item">${formatItemLine(item, COLS)}</p>`,
+            )
+            .join("")}
+        </div>
+        <p class="pre left track totals">${[
+          totalsLabelLine("SUBTOTAL", totals.subtotal.toFixed(2), data.printTotalsAmounts, COLS),
+          totalsLabelLine(taxLabel, totals.tax1.toFixed(2), data.printTotalsAmounts, COLS),
+          totalsLabelLine("TOTAL", totals.total.toFixed(2), data.printTotalsAmounts, COLS),
+          totalsLabelLine("DEBIT TEND", totals.total.toFixed(2), data.printTotalsAmounts, COLS),
+          totalsLabelLine("CHANGE DUE", "0.00", data.printTotalsAmounts, COLS),
+        ].join("\n")}</p>
+        <p class="pre left track eft">EFT DEBIT  PAY FROM PRIMARY
+${totals.total.toFixed(2)} TOTAL PURCHASE
+US DEBIT- ${data.cardLast4} I ${data.accountFlag}
+REF # ${data.refNumber}
+NETWORK ID. ${data.networkId} APPL CODE ${data.approvalCode}
+AID ${data.aid}
+TERMINAL # ${data.terminalId}
+*No Signature Required</p>
+        <p class="pre left track stamp">${stamp}</p>
+        <div class="qr-promo">
+          ${qrSvg}
+          <div class="qr-copy">
+            <p>Get Free Delivery</p>
+            <p>from this store</p>
+            <p>with Walmart+</p>
+          </div>
+        </div>
+        <p class="center track pay-prompt">Scan to start a trial</p>
+        <p class="center tagline">Low prices You Can Trust. Every Day.</p>
+        <p class="pre left track footer-stamp">${stamp}</p>
+      `;
+
+      const payload = encodeWalmartTcBarcode(data.tcNumber);
+      const svg = document.getElementById("tc-barcode");
+      JsBarcode(svg, payload, {
+        format: "CODE39",
+        displayValue: false,
+        margin: 0,
+        height: 110,
+        width: 1.2,
+        background: "transparent",
+        lineColor: "#000",
+      });
+      svg.setAttribute("width", "228");
+      svg.setAttribute("height", "110");
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.style.width = "228px";
+      svg.style.height = "110px";
+
+      applyTracking();
+      requestAnimationFrame(() => applyTracking());
+    }
+
+    document.fonts.ready.then(() => {
+      document.fonts.load('22px "Receipt Mono"').finally(() => render(DATA));
+    });
+    window.RECEIPT_DATA = DATA;
+    window.renderReceipt = render;
+  </script>
+</body>
+</html>

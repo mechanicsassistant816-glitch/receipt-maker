@@ -1,0 +1,16 @@
+{
+  "preset": "lowes-lubbock-live",
+  "align": {
+    "shiftY": -22,
+    "recommendedOverlayY": -22,
+    "recommendedOverlayScale": 100
+  },
+  "tokens": {
+    "saleMt": 24.98
+  },
+  "winningLabel": "saleMt-1",
+  "meanInkDelta": 75.07,
+  "mismatchPctInk": 70.28,
+  "overlayNote": "Set Drag scan Y to recommendedOverlayY for difference QA; bake layout tokens separately.",
+  "at": "2026-12-01T10:26:02.388Z"
+}

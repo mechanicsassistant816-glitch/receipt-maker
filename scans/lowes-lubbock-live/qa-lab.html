@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Overlay QA lab — Lowe's Lubbock #0271 (576px)</title>
+    <style>
+      :root {
+        --w: 576px;
+        --h: 1938px;
+        --line-h: 24px;
+        --ch: 11.7px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #0f1115;
+        color: #c9d1d9;
+        font: 13px/1.4 system-ui, sans-serif;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        align-items: center;
+        padding: 10px 16px;
+        background: #161b22;
+        border-bottom: 1px solid #30363d;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .bar label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .bar input[type="range"] {
+        width: 100px;
+      }
+      .bar select,
+      .bar input[type="number"] {
+        background: #0d1117;
+        border: 1px solid #30363d;
+        color: inherit;
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      .stage-wrap {
+        padding: 20px;
+        overflow: auto;
+      }
+      .stage {
+        position: relative;
+        width: var(--w);
+        height: var(--h);
+        margin: 0 auto;
+        background: #808080;
+      }
+      .stage iframe,
+      .stage .scan {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--w);
+        height: var(--h);
+        border: 0;
+      }
+      .scan {
+        pointer-events: none;
+        object-fit: fill;
+        transform-origin: top left;
+      }
+      .grid-guide {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent calc(var(--line-h) - 1px),
+            rgba(59, 130, 246, 0.35) calc(var(--line-h) - 1px),
+            rgba(59, 130, 246, 0.35) var(--line-h)
+          ),
+          repeating-linear-gradient(
+            to right,
+            transparent,
+            transparent calc(var(--ch) - 1px),
+            rgba(34, 197, 94, 0.3) calc(var(--ch) - 1px),
+            rgba(34, 197, 94, 0.3) var(--ch)
+          );
+      }
+      .stage.show-grid .grid-guide {
+        opacity: 1;
+      }
+      .stage.mode-multiply {
+        background: #fffdf6;
+      }
+      .stage.mode-multiply .scan {
+        mix-blend-mode: multiply;
+      }
+      .stage.mode-difference .scan {
+        mix-blend-mode: difference;
+        opacity: 1 !important;
+      }
+      .stage.mode-anaglyph {
+        background: #fffdf6;
+        isolation: isolate;
+      }
+      .stage.mode-anaglyph iframe {
+        filter: brightness(0.45) sepia(1) saturate(12) hue-rotate(155deg)
+          contrast(1.35);
+        mix-blend-mode: multiply;
+      }
+      .stage.mode-anaglyph .scan {
+        mix-blend-mode: multiply;
+        filter: brightness(0.5) sepia(1) saturate(12) hue-rotate(335deg)
+          contrast(1.35);
+        opacity: 1 !important;
+      }
+      .hint {
+        color: #8b949e;
+        max-width: 520px;
+      }
+      a {
+        color: #58a6ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <strong>QA lab</strong>
+      <span>576×1938 · <a href="template.html">template</a> · <a href="overlay.html">overlay</a></span>
+      <label
+        >Mode
+        <select id="mode">
+          <option value="difference">Difference (neon drift)</option>
+          <option value="multiply">Multiply (onion)</option>
+          <option value="anaglyph">Red / cyan anaglyph</option>
+          <option value="normal">Normal</option>
+        </select>
+      </label>
+      <label
+        >Opacity
+        <input id="opacity" type="range" min="0" max="100" value="100" />
+        <span id="opacityVal">100%</span>
+      </label>
+      <label
+        >Wipe L→R
+        <input id="wipe" type="range" min="0" max="100" value="100" />
+        <span id="wipeVal">100%</span>
+      </label>
+      <label
+        >X<input id="ox" type="number" value="0" step="1" />
+      </label>
+      <label
+        >Y<input id="oy" type="number" value="0" step="1" />
+      </label>
+      <label
+        >Scale %<input id="oscale" type="number" value="100" min="50" max="150" />
+      </label>
+      <label><input id="grid" type="checkbox" /> Baseline + 1ch grid</label>
+      <p class="hint">
+        Difference: matching ink goes black. Anaglyph: red halo = scan wider/longer;
+        cyan halo = template wider/longer.
+      </p>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage mode-difference" id="stage">
+        <iframe
+          id="frame"
+          src="template.html"
+          title="Lowe's Lubbock template"
+        ></iframe>
+        <div class="grid-guide" aria-hidden="true"></div>
+        <img class="scan" id="scan" src="scan.png" alt="" />
+      </div>
+    </div>
+    <script>
+      const stage = document.getElementById("stage");
+      const scan = document.getElementById("scan");
+      const mode = document.getElementById("mode");
+      const opacity = document.getElementById("opacity");
+      const wipe = document.getElementById("wipe");
+      const grid = document.getElementById("grid");
+      const ox = document.getElementById("ox");
+      const oy = document.getElementById("oy");
+      const oscale = document.getElementById("oscale");
+
+      function apply() {
+        const m = mode.value;
+        stage.className = "stage mode-" + m + (grid.checked ? " show-grid" : "");
+        const op = Number(opacity.value) / 100;
+        scan.style.opacity =
+          m === "difference" || m === "anaglyph" ? "1" : String(op);
+        document.getElementById("opacityVal").textContent =
+          Math.round(op * 100) + "%";
+        const w = Number(wipe.value);
+        document.getElementById("wipeVal").textContent = w + "%";
+        scan.style.clipPath =
+          w < 100 ? `inset(0 calc(100% - ${w}%) 0 0)` : "none";
+        const sx = Number(oscale.value) / 100;
+        scan.style.transform = `translate(${ox.value}px, ${oy.value}px) scale(${sx})`;
+      }
+      [mode, opacity, wipe, grid, ox, oy, oscale].forEach((el) =>
+        el.addEventListener("input", apply),
+      );
+      apply();
+    </script>
+  </body>
+</html>

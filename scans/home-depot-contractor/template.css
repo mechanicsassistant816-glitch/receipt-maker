@@ -1,0 +1,164 @@
+/* Pixel QA — Home Depot contractor slip @ 576px (matches scan.png height) */
+@font-face {
+  font-family: "Receipt Mono";
+  src: url("./assets/fonts/ShareTechMono-Medium.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+
+body.template-only {
+  width: 576px;
+  margin: 0;
+}
+
+.receipt {
+  width: 576px;
+  min-height: 1759px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px 12px 7px;
+  font-family: "Receipt Mono", "Share Tech Mono", "Courier New", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.13;
+  letter-spacing: -0.02em;
+  color: #111;
+  background: #fff;
+}
+
+.hd-header-band {
+  display: block;
+  width: 576px;
+  max-width: 576px;
+  height: 132px;
+  margin: 0 0 2px -7px;
+  object-fit: fill;
+  image-rendering: crisp-edges;
+}
+
+.receipt p {
+  margin: 0;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.hd-meta-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hd-meta-split span:last-child {
+  text-align: right;
+}
+
+.hd-checkout {
+  margin-top: 1px;
+}
+
+.hd-item {
+  margin-top: 5px;
+}
+
+.hd-item-line1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hd-item-sku {
+  flex: 1;
+  min-width: 0;
+}
+
+.hd-amt {
+  flex: 0 0 3.8em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-item-desc {
+  margin: 0;
+}
+
+.hd-item-sub {
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hd-totals {
+  margin-top: 8px;
+}
+
+.hd-tot-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hd-tot-line--grand {
+  font-weight: 700;
+}
+
+.hd-pay {
+  margin-top: 8px;
+  line-height: 1.12;
+}
+
+.hd-pay p {
+  margin: 0;
+}
+
+.hd-barcode-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 4px;
+}
+
+.hd-barcode {
+  width: 92%;
+  height: 58px;
+}
+
+.hd-barcode-cap {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.92em;
+  letter-spacing: 0.02em;
+}
+
+.hd-policy,
+.hd-survey {
+  margin-top: 8px;
+  font-size: 0.9em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.hd-policy p,
+.hd-survey p {
+  text-align: center;
+  margin: 0;
+}
+
+.hd-policy-grid {
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-survey-fine {
+  margin-top: 4px !important;
+  text-align: center;
+  white-space: normal;
+}

@@ -1,0 +1,99 @@
+{
+  "specVersion": "1.0.0",
+  "document": {
+    "id": "lowes-lubbock-0271",
+    "name": "Lowe's Home Centers \u2014 Lubbock #0271",
+    "description": "Kentucky PSC Case 2025-00354 exhibit PSC 2-58 Invoices Part 2 (public filing).",
+    "category": "receipt",
+    "sourceScan": {
+      "path": "scans/lowes-lubbock-0271/scan.png",
+      "width": 576,
+      "height": 791,
+      "dpi": 300,
+      "notes": "Kentucky PSC public filing page 11; header seeded for Lubbock TX."
+    }
+  },
+  "page": {
+    "width": 576,
+    "height": 791,
+    "unit": "px",
+    "backgroundColor": "#fefefe",
+    "margins": {
+      "top": 48,
+      "right": 48,
+      "bottom": 48,
+      "left": 48
+    },
+    "columns": 42,
+    "gridGutter": 0
+  },
+  "typography": {
+    "bodyMono": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "color": "#000000",
+      "confidence": "medium"
+    }
+  },
+  "colors": {
+    "inkPrimary": "#000000",
+    "paper": "#fefefe",
+    "paperTint": "#fffdf6"
+  },
+  "variables": [
+    {
+      "key": "storeName",
+      "label": "storeName",
+      "type": "string",
+      "defaultValue": "LOWE'S HOME CENTERS, LLC",
+      "required": true
+    },
+    {
+      "key": "storeNumber",
+      "label": "storeNumber",
+      "type": "string",
+      "defaultValue": "0271",
+      "required": true
+    },
+    {
+      "key": "address1",
+      "label": "address1",
+      "type": "string",
+      "defaultValue": "5022 WEST LOOP 289",
+      "required": true
+    },
+    {
+      "key": "address2",
+      "label": "address2",
+      "type": "string",
+      "defaultValue": "LUBBOCK, TX 79424",
+      "required": true
+    },
+    {
+      "key": "phone",
+      "label": "phone",
+      "type": "string",
+      "defaultValue": "8067913000",
+      "required": true
+    },
+    {
+      "key": "saleHeading",
+      "label": "saleHeading",
+      "type": "string",
+      "defaultValue": "- SALE -",
+      "required": true
+    },
+    {
+      "key": "taxRate",
+      "label": "Sales tax %",
+      "type": "number",
+      "defaultValue": 8.25,
+      "required": true
+    }
+  ],
+  "blocks": []
+}

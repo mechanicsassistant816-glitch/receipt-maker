@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Overlay QA — Lowe's Lubbock live</title>
+  <style>
+    html, body { margin: 0; background: #111; color: #ddd; font-family: system-ui, sans-serif; }
+    .bar { padding: 8px 12px; background: #1b1b1b; }
+    .stage { position: relative; width: 576px; height: 2007px; margin: 16px auto; background: #fff; }
+    iframe, .scan { position: absolute; inset: 0; width: 576px; height: 2007px; border: 0; }
+    .scan { pointer-events: none; object-fit: fill; mix-blend-mode: difference; opacity: 1; }
+  </style>
+</head>
+<body>
+  <p class="bar"><strong>576×2007</strong> — difference blend · <a href="qa-lab.html" style="color:#58a6ff">Full QA lab</a></p>
+  <div class="stage">
+    <iframe src="template.html" title="Lowe's template"></iframe>
+    <img class="scan" src="scan.png" alt="">
+  </div>
+</body>
+</html>

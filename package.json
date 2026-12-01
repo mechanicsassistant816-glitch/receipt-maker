@@ -1,0 +1,38 @@
+{
+  "name": "receipt-maker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "package": "node scripts/package-release.mjs",
+    "qa:diff": "node scripts/qa-pixel-diff.mjs lowes-lubbock-live",
+    "qa:loop": "node scripts/qa-loop.mjs",
+    "qa:runs": "node scripts/qa-runs.mjs",
+    "qa:sheet": "node scripts/qa-sheet.mjs",
+    "qa:bands": "node scripts/qa-compare.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "html-to-image": "^1.11.13",
+    "jsbarcode": "^3.12.1",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.49.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "Kentucky PSC Case 2025-00354 exhibit PSC 2-58 Invoices Part 2 (public filing).",
+  "pdf": "_src\\kentucky-psc\\PSC_2-58_Invoices_Part_2.pdf",
+  "pageIndex": 10,
+  "workingSize": [
+    576,
+    791
+  ],
+  "deskewDeg": -0.9,
+  "merchantDefaultsLubbock": {
+    "templateName": "Lowe's Home Centers \u2014 Lubbock #0271",
+    "storeName": "LOWE'S HOME CENTERS, LLC",
+    "storeNumber": "0271",
+    "address1": "5022 WEST LOOP 289",
+    "address2": "LUBBOCK, TX 79424",
+    "phone": "8067913000",
+    "saleHeading": "- SALE -"
+  },
+  "layoutReferenceFrom": "Lowe's HOME CENTERS, LLC (KY store on scan)"
+}

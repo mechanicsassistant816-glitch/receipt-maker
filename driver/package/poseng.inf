@@ -1,0 +1,80 @@
+; Copyright (c) 2019 RG
+;
+;	Printer Installation File
+;	List of supported printers, manufacturers
+;
+
+[Version]
+Signature="$Windows NT$"
+Provider=%RG%
+LayoutFile=ntprint.inf
+ClassGUID={4D36E979-E325-11CE-BFC1-08002BE10318}
+Class=Printer
+DriverVer=01/23/2019
+CatalogFile=win8.cat
+
+[SourceDisksNames]
+1 = %disk1%,,,
+
+[SourceDisksNames.x86]
+2 = %disk1%,,,\i386
+
+[SourceDisksNames.amd64]
+2 = %disk1%,,,\x64
+
+[SourceDisksNames.ia64]
+2 = %disk1%,,,\ia64
+
+[SourceDisksFiles]
+RG58TengW8.gpd			= 1
+RG88TengW8.gpd			= 1
+RG76TengW8.gpd			= 1
+
+[DestinationDirs]
+DefaultDestDir=66000
+
+[Manufacturer]
+%RG%=RGPrint,NTamd64,NTia64
+
+[RGPrint]
+"58mm Thermal Printer" = RG58T.DAT
+"80mm Thermal Printer" = RG88T.DAT
+"76mm Dot Printer" = RG76T.DAT
+
+[RGPrint.NTamd64]
+"58mm Thermal Printer" = RG58T.DAT
+"80mm Thermal Printer" = RG88T.DAT
+"76mm Dot Printer" = RG76T.DAT
+
+[RGPrint.NTia64]
+"58mm Thermal Printer" = RG58T.DAT
+"80mm Thermal Printer" = RG88T.DAT
+"76mm Dot Printer" = RG76T.DAT
+
+[RG58T.DAT]
+CopyFiles=@RG58TengW8.gpd
+DataSection=UNIDRV_DATA
+DataFile=RG58TengW8.gpd
+Include=NTPRINT.INF
+Needs=UNIDRV.OEM
+
+[RG88T.DAT]
+CopyFiles=@RG88TengW8.gpd
+DataSection=UNIDRV_DATA
+DataFile=RG88TengW8.gpd
+Include=NTPRINT.INF
+Needs=UNIDRV.OEM
+
+[RG76T.DAT]
+CopyFiles=@RG76TengW8.GPD
+DataSection=UNIDRV_DATA
+DataFile=RG76TengW8.GPD
+Include=NTPRINT.INF
+Needs=UNIDRV.OEM
+
+
+[Strings]
+PrinterClassName="Printers"
+RG="Rld&Gyc Printer"
+disk1="Rld&Gyc Printer Driver Setup Disk"
+

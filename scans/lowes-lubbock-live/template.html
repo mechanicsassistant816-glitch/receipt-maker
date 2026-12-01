@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lowe's Lubbock #0271 — pixel template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+
+    :root {
+      --receipt-width: 576px;
+      --content-width: 548px;
+      --cols: 40;
+      /* Scored vs scan.png (scripts/align-lowes-template-deep.mjs) */
+      --pad-top: 10px;
+      --pad-x: 15px;
+      --pad-bottom: 18px;
+      --section-gap: 7px;
+      --row-gap: 2px;
+      --paper: #fffdf6;
+      --ink: #000000;
+      --font-size: 21.5px;
+      --line-height: 25px;
+      --scale-x: 0.985;
+      --letter-spacing: 0.26px;
+      --logo-width: 76%;
+      --qr-size: 178px;
+      --qr-mt: 5px;
+      --qr-mb: 4px;
+      --caption-mb: 9px;
+      --barcode-mt: 11px;
+      --legal-scale: 0.95;
+      --feedback-scale: 0.85;
+      --overlay-opacity: 0.5;
+      --overlay-x: 0px;
+      --overlay-y: 0px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: #3a3a3a;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      color: #e8edf5;
+      padding: 12px;
+    }
+
+    .stage {
+      position: relative;
+      width: var(--receipt-width);
+      margin: 0 auto;
+    }
+
+    .receipt {
+      position: relative;
+      z-index: 2;
+      width: var(--receipt-width);
+      padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Mono", "Receipt Mono", "Courier New", ui-monospace,
+        monospace;
+      font-size: var(--font-size);
+      font-weight: 400;
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      transform: scaleX(var(--scale-x));
+      transform-origin: center top;
+      font-variant-numeric: tabular-nums;
+      font-kerning: none;
+      font-variant-ligatures: none;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: none;
+    }
+
+    .ghost {
+      position: absolute;
+      left: var(--overlay-x);
+      top: var(--overlay-y);
+      width: var(--receipt-width);
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: var(--overlay-opacity);
+      image-rendering: auto;
+    }
+
+    .receipt p,
+    .receipt .row {
+      white-space: pre-wrap;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .left {
+      text-align: left;
+    }
+
+    .strong {
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: var(--section-gap);
+    }
+
+    .section:first-child {
+      margin-top: 0;
+    }
+
+    .logo {
+      display: block;
+      width: var(--logo-width);
+      margin: 0 auto 4px;
+      background: var(--paper);
+    }
+
+    .qr {
+      display: block;
+      margin: var(--qr-mt) auto var(--qr-mb);
+      width: var(--qr-size);
+      height: var(--qr-size);
+      background: var(--paper);
+    }
+
+    .qr-caption {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92em;
+      line-height: 1.08;
+      margin-bottom: var(--caption-mb);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .row .amt {
+      flex: 0 0 4.4em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row .desc {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .items .row + .row {
+      margin-top: var(--row-gap);
+    }
+
+    .exclude {
+      font-size: 0.78em;
+      text-align: left;
+    }
+
+    .barcode-wrap {
+      margin-top: var(--barcode-mt);
+      text-align: center;
+    }
+
+    .barcode-wrap svg {
+      width: 90%;
+      height: auto;
+    }
+
+    .legal {
+      text-align: center;
+      font-size: calc(1em * var(--legal-scale));
+      line-height: 1.12;
+    }
+
+    .legal p {
+      margin: 1px 0;
+    }
+
+    .rewards-blurb {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.94em;
+      line-height: 1.12;
+    }
+
+    .rewards-blurb p {
+      margin: 1px 0;
+    }
+
+    .feedback {
+      text-align: center;
+      font-size: calc(1em * var(--feedback-scale));
+      line-height: 1.12;
+    }
+
+    .lw-feedback--boxed {
+      --lw-feedback-ch: 42;
+    }
+
+    .lw-feedback--boxed .lw-feedback-edge {
+      display: block;
+      width: calc(var(--lw-feedback-ch) * 1ch);
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      white-space: pre;
+      text-align: left;
+      letter-spacing: 0;
+      line-height: 1.12;
+      font-size: 1em;
+    }
+
+    .lw-feedback-edge {
+      margin: 0 auto;
+      width: fit-content;
+      white-space: pre;
+      text-align: left;
+      letter-spacing: 0;
+      line-height: 1.12;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 1px dashed #3b82f688;
+      background: #fff9e6;
+    }
+
+    .no-print {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      width: min(320px, calc(100vw - 24px));
+      padding: 10px 12px;
+      background: #171b22ee;
+      border: 1px solid #2a3140;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .no-print label {
+      display: block;
+      margin-top: 8px;
+    }
+
+    .no-print input[type="range"] {
+      width: 100%;
+    }
+
+    .no-print input[type="number"] {
+      width: 4.5em;
+      background: #0f131a;
+      color: inherit;
+      border: 1px solid #2a3140;
+      border-radius: 4px;
+    }
+
+  @media print {
+      .no-print,
+      .ghost {
+        display: none !important;
+      }
+
+      html {
+        background: white;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .receipt {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" aria-label="Overlay calibrator">
+    <strong>Overlay calibrator</strong>
+    <label>
+      Photo
+      <input type="file" id="photoIn" accept="image/*" />
+    </label>
+    <label>
+      Opacity <output id="opOut">45</output>%
+      <input type="range" id="opIn" min="0" max="80" value="45" />
+    </label>
+    <label>
+      X nudge (px)
+      <input type="number" id="xIn" value="0" step="1" />
+    </label>
+    <label>
+      Y nudge (px)
+      <input type="number" id="yIn" value="0" step="1" />
+    </label>
+    <label>
+      Scale X <output id="sxOut">0.97</output>
+      <input type="range" id="sxIn" min="92" max="108" value="97" />
+    </label>
+    <label>
+      Letter-spacing (px)
+      <input type="number" id="lsIn" value="0.33" step="0.02" />
+    </label>
+    <p style="margin-top: 8px; color: #9aa6b8">
+      Default overlay: <code>scan.png</code>. Nudge until multiply blend matches.
+    </p>
+  </div>
+
+  <div class="stage" id="stage">
+    <img class="ghost" id="ghost" src="scan.png" alt="" />
+    <article class="receipt" id="receipt">
+      <header class="section center">
+        <img class="logo" src="assets/logo.png" alt="" width="448" />
+        <img
+          class="qr"
+          id="qrImg"
+          src="https://api.qrserver.com/v1/create-qr-code/?size=172x172&amp;bgcolor=fffdf6&amp;color=000000&amp;data=https%3A%2F%2Fwww.lowes.com%2Fmylowesrewards"
+          alt=""
+          width="172"
+          height="172"
+        />
+        <p class="qr-caption" contenteditable="true">
+          LEARN MORE AT LOWES.COM/MYLOWESREWARDS
+        </p>
+      </header>
+
+      <section class="section center">
+        <p contenteditable="true">LOWE'S HOME CENTERS, LLC</p>
+        <p contenteditable="true">5022 WEST LOOP 289</p>
+        <p contenteditable="true">LUBBOCK, TX 79424 (806) 791-3000</p>
+      </section>
+
+      <section class="section center">
+        <p class="strong" contenteditable="true">- SALE -</p>
+      </section>
+
+      <section class="section left">
+        <p contenteditable="true">
+          SALES#: S0271SIR 5289653 TRANS#: 758140721 11-30-26
+        </p>
+      </section>
+
+      <section class="section items" id="items">
+        <div class="row item-row">
+          <span
+            class="desc"
+            contenteditable="true"
+            data-field="desc"
+          >668989 GATORADE COOL BLUE RASPB</span>
+          <span
+            class="amt"
+            contenteditable="true"
+            data-field="line-total"
+            data-qty="1"
+            data-unit-price="2.28"
+          >2.28</span>
+        </div>
+        <div class="row item-row">
+          <span
+            class="desc"
+            contenteditable="true"
+            data-field="desc"
+          >121389 MT DEW 20-FL OZ PL SGL</span>
+          <span
+            class="amt"
+            contenteditable="true"
+            data-field="line-total"
+            data-qty="1"
+            data-unit-price="2.58"
+          >2.58</span>
+        </div>
+      </section>
+
+      <section class="section totals">
+        <div class="row">
+          <span>SUBTOTAL:</span>
+          <span
+            class="amt"
+            id="subtotal"
+            contenteditable="true"
+            data-subtotal
+          >4.86</span>
+        </div>
+        <div class="row">
+          <span>INVOICE <span contenteditable="true">71012</span> TOTAL:</span>
+          <span class="amt" id="invoiceTotal" contenteditable="true">5.26</span>
+        </div>
+        <div class="row">
+          <span>TOTAL TAX:</span>
+          <span
+            class="amt"
+            id="tax"
+            contenteditable="true"
+            data-tax
+          >0.40</span>
+        </div>
+        <div class="row">
+          <span>TOTAL</span>
+          <span
+            class="amt"
+            id="grandTotal"
+            contenteditable="true"
+            data-total
+          >5.26</span>
+        </div>
+        <div class="row">
+          <span>CASH</span>
+          <span class="amt" id="cash" contenteditable="true">10.00</span>
+        </div>
+        <div class="row">
+          <span>CHANGE</span>
+          <span class="amt" id="change" contenteditable="true">4.74</span>
+        </div>
+      </section>
+
+      <section class="section left">
+        <p contenteditable="true">STORE: 0271 TERMINAL: 43 11/30/26 15:57:35</p>
+      </section>
+
+      <section class="section">
+        <div class="row">
+          <span># OF ITEMS PURCHASED:</span>
+          <span class="amt" contenteditable="true">2</span>
+        </div>
+        <p class="exclude">EXCLUDES FEES, SERVICES AND SPECIAL</p>
+        <p class="exclude">ORDER ITEMS</p>
+      </section>
+
+      <section class="section barcode-wrap">
+        <svg id="barcode"></svg>
+      </section>
+
+      <section class="section legal">
+        <p contenteditable="true">THANK YOU FOR SHOPPING LOWE'S.</p>
+        <p contenteditable="true">FOR FULL DETAILS ON OUR RETURN POLICY, VISIT</p>
+        <p contenteditable="true">[ LOWES.COM/RETURNS ]</p>
+        <p contenteditable="true">A WRITTEN COPY OF THE RETURN POLICY IS AVAILABLE</p>
+        <p contenteditable="true">AT OUR CUSTOMER SERVICE DESK</p>
+      </section>
+
+      <section class="section rewards-blurb">
+        <p contenteditable="true">MY LOWE'S REWARDS CREDIT CARD-HOLDERS GET MORE.</p>
+        <p contenteditable="true">FOR DETAILS VISIT LOWES.COM/MYLOWESREWARDS</p>
+      </section>
+
+      <section class="section feedback lw-feedback--boxed">
+        <p class="lw-feedback-edge">******************************************</p>
+        <p class="lw-feedback-edge strong">*          SHARE YOUR FEEDBACK!          *</p>
+        <p class="lw-feedback-edge strong">*        ENTER FOR A CHANCE TO BE        *</p>
+        <p class="lw-feedback-edge strong">*ONE OF FIVE $500 WINNERS DRAWN MONTHLY! *</p>
+        <p class="lw-feedback-edge strong">*      ¡ENTRE EN EL SORTEO MENSUAL       *</p>
+        <p class="lw-feedback-edge strong">*PARA SER UNO DE LOS CINCO GANAD.DE $500! *</p>
+        <p class="lw-feedback-edge">*                                        *</p>
+        <p class="lw-feedback-edge">*   ENTER BY COMPLETING A SHORT SURVEY   *</p>
+        <p class="lw-feedback-edge strong">*WITHIN ONE WEEK AT: www.lowes.com/survey *</p>
+        <p class="lw-feedback-edge strong">
+          *     YOUR  ID #<span contenteditable="true">710123 027173 345371.</span>     *
+        </p>
+        <p class="lw-feedback-edge">*                                        *</p>
+        <p class="lw-feedback-edge">* NO PURCHASE NECESSARY TO ENTER OR WIN. *</p>
+        <p class="lw-feedback-edge">*VOID WHERE PROHIBITED. MUST BE 18 OR OLDER TO ENTER. *</p>
+        <p class="lw-feedback-edge">*OFFICIAL RULES &amp; WINNERS AT: www.lowes.com/survey *</p>
+        <p class="lw-feedback-edge">******************************************</p>
+      </section>
+
+      <section class="section left">
+        <p contenteditable="true">STORE: 0271 TERMINAL: 43 11/30/26 15:57:35</p>
+      </section>
+    </article>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script>
+    const root = document.documentElement;
+    const ghost = document.getElementById("ghost");
+    const money = (n) => (Math.round(n * 100) / 100).toFixed(2);
+    const num = (el) => {
+      const v = parseFloat((el.textContent || "").replace(/[^\d.-]/g, ""));
+      return Number.isFinite(v) ? v : 0;
+    };
+
+    function recalc() {
+      let sub = 0;
+      document.querySelectorAll("[data-field='line-total']").forEach((el) => {
+        const qty = parseFloat(el.dataset.qty || "1") || 1;
+        const unit = parseFloat(el.dataset.unitPrice || "0") || num(el) / qty;
+        el.dataset.unitPrice = unit;
+        const line = qty * unit;
+        sub += line;
+        el.textContent = money(line);
+      });
+      sub = Math.round(sub * 100) / 100;
+      const subEl = document.getElementById("subtotal");
+      const taxEl = document.getElementById("tax");
+      const grandEl = document.getElementById("grandTotal");
+      const invEl = document.getElementById("invoiceTotal");
+      if (subEl) subEl.textContent = money(sub);
+      const tax = num(taxEl);
+      const total = Math.round((sub + tax) * 100) / 100;
+      if (grandEl) grandEl.textContent = money(total);
+      if (invEl) invEl.textContent = money(total);
+      const cash = num(document.getElementById("cash"));
+      const changeEl = document.getElementById("change");
+      if (changeEl && cash > 0) changeEl.textContent = money(cash - total);
+    }
+
+    document.getElementById("receipt").addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (!(t instanceof HTMLElement)) return;
+      if (t.matches("[data-field='line-total'], [data-tax]")) recalc();
+      if (t.id === "cash" || t.id === "grandTotal") {
+        const total = num(document.getElementById("grandTotal"));
+        const cash = num(document.getElementById("cash"));
+        const changeEl = document.getElementById("change");
+        if (changeEl) changeEl.textContent = money(cash - total);
+      }
+    });
+
+    document.getElementById("opIn").addEventListener("input", (e) => {
+      const v = Number(e.target.value) / 100;
+      root.style.setProperty("--overlay-opacity", String(v));
+      document.getElementById("opOut").textContent = e.target.value;
+    });
+
+    document.getElementById("xIn").addEventListener("input", (e) => {
+      root.style.setProperty("--overlay-x", `${e.target.value}px`);
+    });
+
+    document.getElementById("yIn").addEventListener("input", (e) => {
+      root.style.setProperty("--overlay-y", `${e.target.value}px`);
+    });
+
+    document.getElementById("sxIn").addEventListener("input", (e) => {
+      const v = Number(e.target.value) / 100;
+      root.style.setProperty("--scale-x", String(v));
+      document.getElementById("sxOut").textContent = v.toFixed(2);
+    });
+
+    document.getElementById("lsIn").addEventListener("input", (e) => {
+      root.style.setProperty("--letter-spacing", `${e.target.value}px`);
+    });
+
+    document.getElementById("photoIn").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      ghost.src = URL.createObjectURL(file);
+    });
+
+    JsBarcode("#barcode", "02714375814072171012", {
+      format: "CODE128",
+      displayValue: false,
+      margin: 0,
+      height: 54,
+      width: 1.35,
+      background: "#fffdf6",
+      lineColor: "#000000",
+    });
+
+    recalc();
+  </script>
+</body>
+</html>

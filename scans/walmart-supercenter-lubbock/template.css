@@ -1,0 +1,225 @@
+@font-face {
+  font-family: "Receipt Mono";
+  src: url("./assets/fonts/ShareTechMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Receipt Mono";
+  src: url("./assets/fonts/ShareTechMono-Regular.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Receipt Mono Plex";
+  src: url("./assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --page-width: 576px;
+  --page-height: 1333px;
+  --page-pad-top: 68px;
+  --page-pad-right: 78px;
+  --page-pad-bottom: 70px;
+  --page-pad-left: 47px;
+  --content-width: 451px;
+  --font-body: "Receipt Mono", "Share Tech Mono", "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+  --font-promo: Arial, Helvetica, sans-serif;
+  --font-size: 22px;
+  --line-height: 26.5px;
+  --tracking: 0px;
+  --ink: #000000;
+  --paper: #fefefe;
+  --logo-width: 257px;
+  --logo-height: 57px;
+  --barcode-width: 228px;
+  --barcode-height: 110px;
+  --barcode-inset: 131px;
+  --center-shift: 32px;
+  --ids-shift: 26px;
+  --qr-size: 95px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #d7d2c8;
+}
+
+body.template-only {
+  background: var(--paper);
+  margin: 0;
+}
+
+.receipt {
+  width: var(--page-width);
+  min-height: var(--page-height);
+  padding: var(--page-pad-top) var(--page-pad-right) var(--page-pad-bottom) var(--page-pad-left);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--font-size);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: var(--line-height);
+  letter-spacing: 0;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+
+.receipt .track {
+  letter-spacing: var(--tracking);
+}
+
+.pre {
+  white-space: pre;
+  width: 100%;
+}
+
+.left {
+  text-align: left;
+}
+
+.center {
+  text-align: center;
+}
+
+.survey {
+  margin: 0;
+}
+
+.logo-wrap {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 102px;
+  margin: 7px 0 4px;
+  line-height: 0;
+}
+
+.logo {
+  width: var(--logo-width);
+  height: var(--logo-height);
+  display: block;
+  object-fit: fill;
+}
+
+.store {
+  margin: 0 0 0 var(--center-shift);
+  width: var(--content-width);
+  white-space: pre;
+  text-align: center;
+}
+
+.ids {
+  margin: 4px 0 0 var(--ids-shift);
+  width: var(--content-width);
+}
+
+.sold {
+  margin: 28px 0 0 var(--center-shift);
+  width: var(--content-width);
+}
+
+.tc {
+  margin: 6px 0 0 var(--center-shift);
+  width: var(--content-width);
+}
+
+.barcode-slot {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding-left: var(--barcode-inset);
+  margin: 3px 0 2px;
+  line-height: 0;
+}
+
+.barcode-slot svg {
+  display: block;
+  width: var(--barcode-width);
+  height: var(--barcode-height);
+}
+
+.items {
+  margin: 0;
+}
+
+.item {
+  margin: 0;
+  line-height: 25px;
+}
+
+.totals {
+  margin: 32px 0 0;
+}
+
+.eft {
+  margin: 5px 0 0;
+}
+
+.stamp {
+  margin: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.qr-promo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 25px;
+  margin: 28px 0 0;
+  padding-left: 62px;
+  width: 100%;
+}
+
+.qr-promo svg {
+  display: block;
+  width: var(--qr-size);
+  height: var(--qr-size);
+  flex: 0 0 var(--qr-size);
+}
+
+.qr-copy {
+  font-family: var(--font-promo);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 26px;
+  letter-spacing: 0;
+  text-align: left;
+  text-shadow: none;
+}
+
+.pay-prompt {
+  margin: 3px 0 0;
+}
+
+.tagline {
+  margin: 23px 0 0 var(--center-shift);
+  width: var(--content-width);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.footer-stamp {
+  margin: 1px 0 0 var(--center-shift);
+  width: var(--content-width);
+  text-align: left;
+}

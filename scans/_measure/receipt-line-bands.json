@@ -1,0 +1,239 @@
+{
+  "scans/lowes-lubbock-live/scan.png": {
+    "file": "scans/lowes-lubbock-live/scan.png",
+    "width": 576,
+    "height": 745,
+    "height340": 440,
+    "threshold": 0.025,
+    "firstInkY": 0,
+    "firstInkY340": 0,
+    "bandCount": 4,
+    "bands": [
+      {
+        "y0": 0,
+        "y1": 14,
+        "h": 14,
+        "y340": 0
+      },
+      {
+        "y0": 22,
+        "y1": 56,
+        "h": 34,
+        "y340": 13
+      },
+      {
+        "y0": 77,
+        "y1": 142,
+        "h": 65,
+        "y340": 45
+      },
+      {
+        "y0": 411,
+        "y1": 436,
+        "h": 25,
+        "y340": 243
+      }
+    ]
+  },
+  "scans/lowe-s-home-centers/scan.png": {
+    "file": "scans/lowe-s-home-centers/scan.png",
+    "width": 576,
+    "height": 891,
+    "height340": 526,
+    "threshold": 0.025,
+    "firstInkY": null,
+    "firstInkY340": null,
+    "bandCount": 0,
+    "bands": []
+  },
+  "scans/home-depot-lubbock-live/scan.png": {
+    "file": "scans/home-depot-lubbock-live/scan.png",
+    "width": 576,
+    "height": 841,
+    "height340": 496,
+    "threshold": 0.025,
+    "firstInkY": null,
+    "firstInkY340": null,
+    "bandCount": 0,
+    "bands": []
+  },
+  "scans/home-depot-reference/scan.png": {
+    "file": "scans/home-depot-reference/scan.png",
+    "width": 576,
+    "height": 1540,
+    "height340": 909,
+    "threshold": 0.025,
+    "firstInkY": null,
+    "firstInkY340": null,
+    "bandCount": 0,
+    "bands": []
+  },
+  "scans/home-depot-contractor/scan.png": {
+    "file": "scans/home-depot-contractor/scan.png",
+    "width": 576,
+    "height": 1759,
+    "height340": 1038,
+    "threshold": 0.035,
+    "firstInkY": 115,
+    "firstInkY340": 68,
+    "bandCount": 26,
+    "bands": [
+      {
+        "y0": 115,
+        "y1": 356,
+        "h": 241,
+        "y340": 68
+      },
+      {
+        "y0": 388,
+        "y1": 404,
+        "h": 16,
+        "y340": 229
+      },
+      {
+        "y0": 411,
+        "y1": 423,
+        "h": 12,
+        "y340": 243
+      },
+      {
+        "y0": 453,
+        "y1": 469,
+        "h": 16,
+        "y340": 267
+      },
+      {
+        "y0": 476,
+        "y1": 490,
+        "h": 14,
+        "y340": 281
+      },
+      {
+        "y0": 518,
+        "y1": 599,
+        "h": 81,
+        "y340": 306
+      },
+      {
+        "y0": 607,
+        "y1": 619,
+        "h": 12,
+        "y340": 358
+      },
+      {
+        "y0": 649,
+        "y1": 664,
+        "h": 15,
+        "y340": 383
+      },
+      {
+        "y0": 671,
+        "y1": 685,
+        "h": 14,
+        "y340": 396
+      },
+      {
+        "y0": 692,
+        "y1": 707,
+        "h": 15,
+        "y340": 408
+      },
+      {
+        "y0": 714,
+        "y1": 730,
+        "h": 16,
+        "y340": 421
+      },
+      {
+        "y0": 737,
+        "y1": 749,
+        "h": 12,
+        "y340": 435
+      },
+      {
+        "y0": 757,
+        "y1": 795,
+        "h": 38,
+        "y340": 447
+      },
+      {
+        "y0": 822,
+        "y1": 838,
+        "h": 16,
+        "y340": 485
+      },
+      {
+        "y0": 878,
+        "y1": 968,
+        "h": 90,
+        "y340": 518
+      },
+      {
+        "y0": 995,
+        "y1": 1053,
+        "h": 58,
+        "y340": 587
+      },
+      {
+        "y0": 1083,
+        "y1": 1093,
+        "h": 10,
+        "y340": 639
+      },
+      {
+        "y0": 1102,
+        "y1": 1119,
+        "h": 17,
+        "y340": 650
+      },
+      {
+        "y0": 1149,
+        "y1": 1184,
+        "h": 35,
+        "y340": 678
+      },
+      {
+        "y0": 1216,
+        "y1": 1229,
+        "h": 13,
+        "y340": 718
+      },
+      {
+        "y0": 1259,
+        "y1": 1272,
+        "h": 13,
+        "y340": 743
+      },
+      {
+        "y0": 1299,
+        "y1": 1337,
+        "h": 38,
+        "y340": 767
+      },
+      {
+        "y0": 1365,
+        "y1": 1381,
+        "h": 16,
+        "y340": 806
+      },
+      {
+        "y0": 1388,
+        "y1": 1403,
+        "h": 15,
+        "y340": 819
+      },
+      {
+        "y0": 1411,
+        "y1": 1425,
+        "h": 14,
+        "y340": 833
+      },
+      {
+        "y0": 1432,
+        "y1": 1446,
+        "h": 14,
+        "y340": 845
+      }
+    ]
+  }
+}

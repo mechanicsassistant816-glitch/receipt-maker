@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lowe's Lubbock #0271 — receipt template</title>
+  <link rel="stylesheet" href="template.css">
+</head>
+<body class="template-only">
+  <article class="receipt" id="receipt" aria-label="Lowe's receipt template"></article>
+  <script>
+    /** PSC page 11 fields — use Lubbock overrides in the React app. */
+    const DATA = {
+      storeName: "LOWE'S HOME CENTERS, LLC",
+      address1: "1400 LOWE'S DRIVE",
+      address2: "MURRAY, KY 42071",
+      phone: "(270) 753-9099",
+      saleHeading: "- SALE -",
+      salesNumber: "S0722AVZ 4403618",
+      transactionNumber: "24326309",
+      saleDate: "09-21-23",
+      items: [
+        {
+          num: "195492",
+          desc: "HM 1/2-IN X 6-IN GLV",
+          total: 28.4,
+          was: 1.58,
+          off: 0.16,
+          qty: 20,
+          each: 1.42,
+        },
+        {
+          num: "12166",
+          desc: "1/2-IN X 10-FT #4 STEEL R",
+          total: 12.56,
+          qty: 2,
+          each: 6.28,
+        },
+      ],
+      subtotal: 40.96,
+      tax: 2.46,
+      invoice: "24096",
+      total: 43.42,
+      tender: "VISA",
+      last4: "7724",
+      auth: "022728",
+      chipRef: "072224307404 09/21/23 14:57:59",
+      customer: "cr02cap",
+      aid: "A0000000031010",
+      tvr: "8080008000",
+      tsi: "6800",
+      store: "722",
+      terminal: "24",
+      stamp: "09/21/23 14:58:29",
+      itemCount: 22,
+    };
+
+  function money(n) {
+    return Number(n).toFixed(2);
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const root = document.getElementById("receipt");
+  root.appendChild(el("p", "lw-center", DATA.storeName));
+  root.appendChild(el("p", "lw-center", DATA.address1));
+  root.appendChild(el("p", "lw-center", `${DATA.address2}  ${DATA.phone}`));
+  root.appendChild(el("p", "lw-center lw-sale", DATA.saleHeading));
+  root.appendChild(el("p", "", `SALES#: ${DATA.salesNumber} TRANS#:`));
+  root.appendChild(el("p", "", `${DATA.transactionNumber} ${DATA.saleDate}`));
+
+  for (const item of DATA.items) {
+    const row = document.createElement("div");
+    row.className = "lw-row";
+    row.appendChild(el("span", "", `${item.num} ${item.desc}`));
+    row.appendChild(el("span", "lw-amt", money(item.total)));
+    root.appendChild(row);
+    if (item.was) {
+      const disc = el("div", "lw-disc");
+      disc.appendChild(el("span", "lw-amt", money(item.was)));
+      disc.appendChild(el("span", "lw-center", "DISCOUNT EACH"));
+      disc.appendChild(el("span", "lw-amt", `-${money(item.off)}`));
+      root.appendChild(disc);
+    }
+    if (item.qty > 1) {
+      root.appendChild(el("p", "lw-each", `${item.qty} @  ${money(item.each)}`));
+    }
+  }
+
+  const tot = (label, val) => {
+    const row = el("div", "lw-tot");
+    row.appendChild(el("span", "", label));
+    row.appendChild(el("span", "", money(val)));
+    root.appendChild(row);
+  };
+  tot("SUBTOTAL:", DATA.subtotal);
+  tot("TOTAL TAX:", DATA.tax);
+  tot(`INVOICE ${DATA.invoice} TOTAL:`, DATA.total);
+  tot(`${DATA.tender}:`, DATA.total);
+  root.appendChild(el("p", "", `${DATA.tender}: XXXXXXXXXXXX${DATA.last4} AMOUNT: ${money(DATA.total)} AUTHCD: ${DATA.auth}`));
+  root.appendChild(el("p", "", `CHIP REFID:${DATA.chipRef}`));
+  root.appendChild(el("p", "", `CUSTOMER CODE: ${DATA.customer}  APL: VISA CREDIT`));
+  root.appendChild(el("p", "", `TVR: ${DATA.tvr}  TSI: ${DATA.tsi}`));
+  root.appendChild(el("p", "", `AID: ${DATA.aid}`));
+  root.appendChild(el("p", "lw-stamp", `STORE: ${DATA.store} TERMINAL: ${DATA.terminal} ${DATA.stamp.slice(0, 8)}`));
+  root.appendChild(el("p", "", `# OF ITEMS PURCHASED: ${DATA.itemCount}`));
+  root.appendChild(el("p", "lw-exclude", "EXCLUDES FEES, SERVICES AND SPECIAL ORDER ITEMS"));
+  </script>
+</body>
+</html>

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan-to-Template Overlay QA Harness</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-header: #1f242c;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --accent-active: #1f6feb;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --stage-bg: #090d13;
+      --grid-line: rgba(255, 255, 255, 0.05);
+      --sidebar-width: 380px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Sidebar Controls */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 20;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      background: var(--panel-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header .badge {
+      font-size: 11px;
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .value-label {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Inputs & Buttons */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #21262d;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: #30363d;
+      border-color: #8b949e;
+    }
+
+    .btn:active {
+      background: #161b22;
+    }
+
+    .btn-primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #388bfd;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+      gap: 6px;
+    }
+
+    .btn-toggle {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px;
+      font-size: 12px;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-toggle.active {
+      background: rgba(88, 166, 255, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nudge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 110px;
+      margin: 0 auto;
+    }
+
+    .nudge-grid .btn {
+      padding: 4px 0;
+      font-size: 11px;
+    }
+
+    .file-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(13, 17, 23, 0.4);
+      transition: all 0.2s;
+    }
+
+    .file-dropzone:hover, .file-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .file-dropzone span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .file-dropzone strong {
+      color: var(--text-bright);
+    }
+
+    /* Main Stage */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--stage-bg);
+      background-image: 
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+
+    /* Stage Toolbar */
+    .stage-toolbar {
+      height: 48px;
+      background: rgba(22, 27, 34, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 10;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+
+    .stage-viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Document Canvas Container */
+    .document-stage {
+      position: relative;
+      transform-origin: 0 0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: #ffffff;
+      transition: box-shadow 0.2s;
+    }
+
+    /* Template layer */
+    .layer-template {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .layer-template iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      pointer-events: auto;
+    }
+
+    /* Overlay Scan layer */
+    .layer-scan {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      transform-origin: top left;
+      will-change: transform, opacity;
+    }
+
+    .layer-scan img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Split Slider Curtain Mode */
+    .curtain-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      z-index: 5;
+      cursor: ew-resize;
+      display: none;
+      box-shadow: 0 0 8px rgba(88, 166, 255, 0.8);
+    }
+
+    .curtain-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #0d1117;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Drag Handle Overlay for Scan Layer */
+    .drag-scan-active .layer-scan {
+      pointer-events: auto;
+      cursor: move;
+      outline: 2px dashed var(--accent);
+    }
+
+    /* Modals & Popovers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 580px;
+      max-width: 90vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      color: var(--text-bright);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--panel-header);
+    }
+
+    .shortcuts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .shortcuts-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .shortcuts-table kbd {
+      background: #21262d;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--text-bright);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1f6feb;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTROLS -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+        Overlay QA Harness
+      </h1>
+      <span class="badge">v1.0</span>
+    </div>
+
+    <div class="sidebar-content">
+      
+      <!-- 1. SCAN SOURCE -->
+      <div class="section">
+        <div class="section-title">
+          <span>1. Scan Reference</span>
+          <button class="btn" style="padding: 2px 8px; font-size: 11px;" id="btnSampleScan">Load Sample</button>
+        </div>
+        <div class="file-dropzone" id="dropzoneScan">
+          <strong>Drop scan.png here</strong>
+          <span>or click to browse image</span>
+          <input type="file" id="fileScan" accept="image/*" style="display:none">
+        </div>
+        <div class="form-row">
+          <label for="scanStatus" style="font-size: 11px; color: var(--text-muted);" id="scanInfo">No scan loaded</label>
+        </div>
+      </div>
+
+      <!-- 2. TEMPLATE SOURCE -->
+      <div class="section">
+        <div class="section-title">
+          <span>2. Template Layer</span>
+          <button class="btn" style="padding: 2px 8px; font-size: 11px;" id="btnSampleTemplate">Sample Template</button>
+        </div>
+        <div class="file-dropzone" id="dropzoneTemplate">
+          <strong>Drop template.html here</strong>
+          <span>or click to browse HTML</span>
+          <input type="file" id="fileTemplate" accept=".html,.htm" style="display:none">
+        </div>
+        <div class="form-row">
+          <button class="btn" style="width: 100%; font-size: 12px;" id="btnEditHtml">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Paste / Edit Template HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. BLEND & OPACITY -->
+      <div class="section">
+        <div class="section-title">
+          <span>3. Onion-Skin Controls</span>
+          <button class="btn" style="padding: 2px 8px; font-size: 11px;" id="btnToggleScan">Toggle (Space)</button>
+        </div>
+
+        <div class="form-group">
+          <div class="form-row">
+            <label for="blendMode">Blend Mode:</label>
+            <select id="blendMode" style="width: 140px;">
+              <option value="difference" selected>Difference (Exact)</option>
+              <option value="multiply">Multiply (Ink)</option>
+              <option value="normal">Normal (Overlay)</option>
+              <option value="screen">Screen</option>
+              <option value="exclusion">Exclusion</option>
+              <option value="darken">Darken</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-row">
+            <label for="rangeOpacity">Opacity:</label>
+            <span class="value-label" id="lblOpacity">50%</span>
+          </div>
+          <input type="range" id="rangeOpacity" min="0" max="100" value="50">
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-toggle active" id="btnModeOnion">Onion Skin</button>
+          <button class="btn-toggle" id="btnModeSplit">Split Slider</button>
+          <button class="btn-toggle" id="btnModeSide">Side by Side</button>
+        </div>
+
+        <div class="form-row" style="margin-top: 4px;">
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+            <input type="checkbox" id="chkInvert"> Invert Scan Ink
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+            <input type="checkbox" id="chkDragScan"> Drag Scan Mode
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. SCAN POSE / CALIBRATION -->
+      <div class="section">
+        <div class="section-title">
+          <span>4. Pose Calibration</span>
+          <button class="btn" style="padding: 2px 8px; font-size: 11px;" id="btnResetPose">Reset</button>
+        </div>
+
+        <!-- Scale -->
+        <div class="form-group">
+          <div class="form-row">
+            <label for="rangeScale">Scan Scale:</label>
+            <span class="value-label" id="lblScale">100.0%</span>
+          </div>
+          <input type="range" id="rangeScale" min="50" max="150" step="0.1" value="100">
+        </div>
+
+        <!-- Rotation -->
+        <div class="form-group">
+          <div class="form-row">
+            <label for="rangeRotate">Scan Rotation:</label>
+            <span class="value-label" id="lblRotate">0.0°</span>
+          </div>
+          <input type="range" id="rangeRotate" min="-10" max="10" step="0.05" value="0">
+        </div>
+
+        <!-- X / Y Offsets -->
+        <div class="form-row">
+          <div class="form-group" style="flex: 1;">
+            <label>Offset X (px):</label>
+            <input type="number" id="numOffsetX" value="0" step="1">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Offset Y (px):</label>
+            <input type="number" id="numOffsetY" value="0" step="1">
+          </div>
+        </div>
+
+        <!-- Nudge Arrows -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label style="font-size: 11px; color: var(--text-muted); text-align: center; display: block;">Nudge Scan (Arrow Keys)</label>
+          <div class="nudge-grid">
+            <div></div>
+            <button class="btn" id="btnNudgeUp">▲</button>
+            <div></div>
+            <button class="btn" id="btnNudgeLeft">◀</button>
+            <button class="btn" id="btnNudgeCenter" style="font-size: 9px;">0,0</button>
+            <button class="btn" id="btnNudgeRight">▶</button>
+            <div></div>
+            <button class="btn" id="btnNudgeDown">▼</button>
+            <div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. ACTIONS & EXPORT -->
+      <div class="section">
+        <div class="section-title">5. Export & Spec</div>
+        <button class="btn btn-primary" id="btnCopyCalibration">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Calibration JSON
+        </button>
+        <button class="btn" id="btnShortcuts">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Keyboard Shortcuts (?)
+        </button>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- MAIN STAGE -->
+  <main class="main-stage">
+    
+    <!-- Stage Toolbar -->
+    <header class="stage-toolbar">
+      <div class="toolbar-group">
+        <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">View Mode:</span>
+        <span id="lblCurrentMode" style="font-size: 13px; font-weight: 600; color: var(--text-bright);">Onion Skin (Difference)</span>
+      </div>
+
+      <div class="toolbar-group">
+        <span style="font-size: 12px; color: var(--text-muted);">Zoom:</span>
+        <button class="btn" style="padding: 4px 8px;" id="btnZoomOut">−</button>
+        <span class="value-label" id="lblViewportZoom">100%</span>
+        <button class="btn" style="padding: 4px 8px;" id="btnZoomIn">+</button>
+        <button class="btn" style="padding: 4px 8px;" id="btnZoomReset">100%</button>
+        <button class="btn" style="padding: 4px 8px;" id="btnFitScreen">Fit</button>
+      </div>
+    </header>
+
+    <!-- Stage Viewport Canvas -->
+    <div class="stage-viewport" id="viewport">
+      <div class="document-stage" id="docStage" style="width: 576px; height: 800px;">
+        
+        <!-- Template Layer (Underneath) -->
+        <div class="layer-template" id="layerTemplate">
+          <iframe id="templateFrame" title="Template Preview"></iframe>
+        </div>
+
+        <!-- Scan Layer (On Top) -->
+        <div class="layer-scan" id="layerScan">
+          <img id="scanImage" alt="Scan Reference" src="" style="display:none;">
+        </div>
+
+        <!-- Split Curtain Divider -->
+        <div class="curtain-divider" id="curtainDivider">
+          <div class="curtain-handle">↔</div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- HTML EDITOR MODAL -->
+  <div class="modal-backdrop" id="modalHtml">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Paste / Edit Template HTML</h2>
+        <button class="btn" style="padding: 4px 8px;" id="btnCloseHtmlModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-muted);">
+          Enter complete HTML & CSS for the template. This will be rendered inside the template layer sandbox.
+        </p>
+        <textarea id="txtHtmlInput" rows="16" style="font-family: ui-monospace, monospace; font-size: 12px; width: 100%; resize: vertical;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelHtml">Cancel</button>
+        <button class="btn btn-primary" id="btnApplyHtml">Apply HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORTCUTS MODAL -->
+  <div class="modal-backdrop" id="modalShortcuts">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Keyboard Shortcuts</h2>
+        <button class="btn" style="padding: 4px 8px;" id="btnCloseShortcutsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="shortcuts-table">
+          <tr><td><kbd>Space</kbd> or <kbd>V</kbd></td><td>Toggle Scan visibility (Flicker Test)</td></tr>
+          <tr><td><kbd>Arrow Keys</kbd></td><td>Nudge Scan X/Y position by 1px</td></tr>
+          <tr><td><kbd>Shift</kbd> + <kbd>Arrow Keys</kbd></td><td>Nudge Scan X/Y position by 10px</td></tr>
+          <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Decrease / Increase Scan Opacity by 5%</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Switch to <strong>Difference</strong> blend mode</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Switch to <strong>Multiply</strong> blend mode</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Switch to <strong>Normal</strong> blend mode</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Reset Scan Pose (scale, rotate, offset)</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Reset Viewport Zoom & Pan to 100%</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Open Shortcuts Dialog</td></tr>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnOkShortcuts">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toastMsg">Calibration copied to clipboard!</div>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // State
+    const state = {
+      scanSrc: null,
+      templateHtml: null,
+      viewMode: 'onion', // 'onion', 'split', 'side'
+      blendMode: 'difference',
+      opacity: 0.5,
+      scanVisible: true,
+      invertScan: false,
+      dragScan: false,
+      pose: {
+        x: 0,
+        y: 0,
+        scale: 1.0,
+        rotate: 0.0
+      },
+      viewport: {
+        zoom: 1.0,
+        panX: 0,
+        panY: 0
+      },
+      docWidth: 576,
+      docHeight: 800,
+      splitRatio: 0.5
+    };
+
+    // DOM Elements
+    const dropzoneScan = document.getElementById('dropzoneScan');
+    const fileScan = document.getElementById('fileScan');
+    const scanImage = document.getElementById('scanImage');
+    const scanInfo = document.getElementById('scanInfo');
+    const dropzoneTemplate = document.getElementById('dropzoneTemplate');
+    const fileTemplate = document.getElementById('fileTemplate');
+    const templateFrame = document.getElementById('templateFrame');
+    const blendModeSelect = document.getElementById('blendMode');
+    const rangeOpacity = document.getElementById('rangeOpacity');
+    const lblOpacity = document.getElementById('lblOpacity');
+    const rangeScale = document.getElementById('rangeScale');
+    const lblScale = document.getElementById('lblScale');
+    const rangeRotate = document.getElementById('rangeRotate');
+    const lblRotate = document.getElementById('lblRotate');
+    const numOffsetX = document.getElementById('numOffsetX');
+    const numOffsetY = document.getElementById('numOffsetY');
+    const chkInvert = document.getElementById('chkInvert');
+    const chkDragScan = document.getElementById('chkDragScan');
+    const docStage = document.getElementById('docStage');
+    const layerScan = document.getElementById('layerScan');
+    const layerTemplate = document.getElementById('layerTemplate');
+    const curtainDivider = document.getElementById('curtainDivider');
+    const viewport = document.getElementById('viewport');
+    const lblViewportZoom = document.getElementById('lblViewportZoom');
+    const lblCurrentMode = document.getElementById('lblCurrentMode');
+    const modalHtml = document.getElementById('modalHtml');
+    const txtHtmlInput = document.getElementById('txtHtmlInput');
+    const modalShortcuts = document.getElementById('modalShortcuts');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Samples
+    const SAMPLE_TEMPLATE_HTML = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Courier New', Courier, monospace;
+    background: #fffdf8;
+    color: #111;
+    width: 576px;
+    padding: 32px 28px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .center { text-align: center; }
+  .bold { font-weight: bold; }
+  .header { margin-bottom: 20px; }
+  .store-title { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+  .rule { border-top: 1px dashed #333; margin: 12px 0; }
+  .row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .total-row { font-size: 16px; font-weight: bold; margin-top: 6px; }
+  .barcode { text-align: center; margin-top: 24px; font-family: monospace; letter-spacing: 4px; font-size: 18px; }
+  .footer { margin-top: 20px; font-size: 12px; text-align: center; color: #555; }
+</style>
+</head>
+<body>
+  <div class="header center">
+    <div class="store-title">WALMART SUPERCENTER</div>
+    <div>STORE #2481 (479) 273-4000</div>
+    <div>702 SW 8TH ST, BENTONVILLE, AR</div>
+  </div>
+  <div class="rule"></div>
+  <div class="row"><span class="bold">DESCRIPTION</span><span class="bold">PRICE</span></div>
+  <div class="rule"></div>
+  <div class="row"><span>GV WHOLE MILK 1GAL</span><span>$3.48 X</span></div>
+  <div class="row"><span>HONEY NUT CHEERIOS 18.8OZ</span><span>$4.98 X</span></div>
+  <div class="row"><span>BANANAS 2.14 LB @ 0.58/LB</span><span>$1.24 N</span></div>
+  <div class="row"><span>ORGANIC EGGS DOZEN</span><span>$3.92 X</span></div>
+  <div class="rule"></div>
+  <div class="row"><span>SUBTOTAL</span><span>$13.62</span></div>
+  <div class="row"><span>TAX 1 (8.5%)</span><span>$1.05</span></div>
+  <div class="row total-row"><span>TOTAL</span><span>$14.67</span></div>
+  <div class="rule"></div>
+  <div class="row"><span>VISA DEBIT TEND</span><span>$14.67</span></div>
+  <div class="row"><span>ACCOUNT # ************4821</span><span>REF 881902</span></div>
+  <div class="barcode">||||| | |||| ||||| |||| || |||</div>
+  <div class="center" style="font-size: 11px;">TC # 8492 1049 8492 0194 8839</div>
+  <div class="footer">THANK YOU FOR SHOPPING WITH US!</div>
+</body>
+</html>`;
+
+    // Initialize Sample Scan Canvas (synthesize high-res reference receipt for instant zero-config testing)
+    function generateSampleScanDataUrl() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 576;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+      
+      // Paper texture / tint
+      ctx.fillStyle = '#f7f4ea';
+      ctx.fillRect(0, 0, 576, 800);
+      
+      // Add subtle scan noise & ink bleed
+      ctx.fillStyle = '#1a1918';
+      ctx.textAlign = 'center';
+      
+      ctx.font = 'bold 20px Courier New, monospace';
+      ctx.fillText('WALMART SUPERCENTER', 288, 56);
+      
+      ctx.font = '14px Courier New, monospace';
+      ctx.fillText('STORE #2481 (479) 273-4000', 288, 80);
+      ctx.fillText('702 SW 8TH ST, BENTONVILLE, AR', 288, 102);
+      
+      // Dashed line
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(28, 126);
+      ctx.lineTo(548, 126);
+      ctx.stroke();
+      
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 14px Courier New, monospace';
+      ctx.fillText('DESCRIPTION', 28, 150);
+      ctx.textAlign = 'right';
+      ctx.fillText('PRICE', 548, 150);
+      
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(28, 166);
+      ctx.lineTo(548, 166);
+      ctx.stroke();
+      
+      ctx.setLineDash([]);
+      const items = [
+        ['GV WHOLE MILK 1GAL', '$3.48 X'],
+        ['HONEY NUT CHEERIOS 18.8OZ', '$4.98 X'],
+        ['BANANAS 2.14 LB @ 0.58/LB', '$1.24 N'],
+        ['ORGANIC EGGS DOZEN', '$3.92 X']
+      ];
+      
+      let y = 194;
+      ctx.font = '14px Courier New, monospace';
+      items.forEach(([desc, price]) => {
+        ctx.textAlign = 'left';
+        ctx.fillText(desc, 28, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(price, 548, y);
+        y += 24;
+      });
+      
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(28, y);
+      ctx.lineTo(548, y);
+      ctx.stroke();
+      
+      y += 26;
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left'; ctx.fillText('SUBTOTAL', 28, y);
+      ctx.textAlign = 'right'; ctx.fillText('$13.62', 548, y);
+      
+      y += 24;
+      ctx.textAlign = 'left'; ctx.fillText('TAX 1 (8.5%)', 28, y);
+      ctx.textAlign = 'right'; ctx.fillText('$1.05', 548, y);
+      
+      y += 28;
+      ctx.font = 'bold 16px Courier New, monospace';
+      ctx.textAlign = 'left'; ctx.fillText('TOTAL', 28, y);
+      ctx.textAlign = 'right'; ctx.fillText('$14.67', 548, y);
+      
+      y += 24;
+      ctx.font = '14px Courier New, monospace';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(28, y);
+      ctx.lineTo(548, y);
+      ctx.stroke();
+      
+      y += 26;
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left'; ctx.fillText('VISA DEBIT TEND', 28, y);
+      ctx.textAlign = 'right'; ctx.fillText('$14.67', 548, y);
+      
+      y += 22;
+      ctx.fillText('ACCOUNT # ************4821', 28, y);
+      ctx.textAlign = 'right'; ctx.fillText('REF 881902', 548, y);
+      
+      y += 44;
+      ctx.textAlign = 'center';
+      ctx.font = '20px monospace';
+      ctx.fillText('||||| | |||| ||||| |||| || |||', 288, y);
+      
+      y += 22;
+      ctx.font = '11px Courier New, monospace';
+      ctx.fillText('TC # 8492 1049 8492 0194 8839', 288, y);
+      
+      y += 32;
+      ctx.font = '12px Courier New, monospace';
+      ctx.fillText('THANK YOU FOR SHOPPING WITH US!', 288, y);
+      
+      return canvas.toDataURL('image/png');
+    }
+
+    // Render updates to Stage
+    function updateStage() {
+      // Dimensions
+      docStage.style.width = state.docWidth + 'px';
+      docStage.style.height = state.docHeight + 'px';
+
+      // Viewport Pan & Zoom
+      docStage.style.transform = `translate(${state.viewport.panX}px, ${state.viewport.panY}px) scale(${state.viewport.zoom})`;
+      lblViewportZoom.textContent = Math.round(state.viewport.zoom * 100) + '%';
+
+      // Scan Layer Visibility & Style
+      if (!state.scanVisible) {
+        layerScan.style.display = 'none';
+      } else {
+        layerScan.style.display = 'block';
+        layerScan.style.opacity = state.opacity;
+        layerScan.style.mixBlendMode = state.blendMode;
+        layerScan.style.filter = state.invertScan ? 'invert(1)' : 'none';
+
+        // Scan Pose Transform
+        const { x, y, scale, rotate } = state.pose;
+        layerScan.style.transform = `translate(${x}px, ${y}px) scale(${scale}) rotate(${rotate}deg)`;
+      }
+
+      // Drag scan state
+      if (state.dragScan) {
+        document.body.classList.add('drag-scan-active');
+      } else {
+        document.body.classList.remove('drag-scan-active');
+      }
+
+      // View Modes
+      if (state.viewMode === 'split') {
+        curtainDivider.style.display = 'block';
+        const splitPct = state.splitRatio * 100;
+        curtainDivider.style.left = splitPct + '%';
+        layerScan.style.clipPath = `polygon(${splitPct}% 0%, 100% 0%, 100% 100%, ${splitPct}% 100%)`;
+        lblCurrentMode.textContent = 'Split Curtain View';
+      } else {
+        curtainDivider.style.display = 'none';
+        layerScan.style.clipPath = 'none';
+        lblCurrentMode.textContent = state.viewMode === 'side' ? 'Side-by-Side' : `Onion Skin (${state.blendMode})`;
+      }
+
+      // Update control labels
+      lblOpacity.textContent = Math.round(state.opacity * 100) + '%';
+      rangeOpacity.value = state.opacity * 100;
+      lblScale.textContent = (state.pose.scale * 100).toFixed(1) + '%';
+      rangeScale.value = state.pose.scale * 100;
+      lblRotate.textContent = state.pose.rotate.toFixed(2) + '°';
+      rangeRotate.value = state.pose.rotate;
+      numOffsetX.value = state.pose.x;
+      numOffsetY.value = state.pose.y;
+      blendModeSelect.value = state.blendMode;
+      chkInvert.checked = state.invertScan;
+      chkDragScan.checked = state.dragScan;
+    }
+
+    // Load Scan Image
+    function loadScanImage(src, name = 'scan.png') {
+      state.scanSrc = src;
+      scanImage.src = src;
+      scanImage.style.display = 'block';
+      scanImage.onload = () => {
+        state.docWidth = scanImage.naturalWidth || 576;
+        state.docHeight = scanImage.naturalHeight || 800;
+        scanInfo.textContent = `${name} (${state.docWidth}×${state.docHeight}px)`;
+        showToast(`Loaded ${name}`);
+        updateStage();
+      };
+    }
+
+    // Load Template HTML
+    function loadTemplateContent(html) {
+      state.templateHtml = html;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      templateFrame.src = url;
+      showToast('Template updated');
+    }
+
+    // Toast UI
+    let toastTimeout;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastMsg.classList.remove('show'), 2500);
+    }
+
+    // Setup Event Listeners
+    function initEvents() {
+      // File Dropzones
+      dropzoneScan.onclick = () => fileScan.click();
+      fileScan.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => loadScanImage(ev.target.result, file.name);
+          reader.readAsDataURL(file);
+        }
+      };
+
+      dropzoneTemplate.onclick = () => fileTemplate.click();
+      fileTemplate.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => loadTemplateContent(ev.target.result);
+          reader.readAsText(file);
+        }
+      };
+
+      // Drag & Drop
+      [dropzoneScan, dropzoneTemplate, viewport].forEach(el => {
+        el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
+        el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('dragover');
+          const file = e.dataTransfer.files[0];
+          if (!file) return;
+          if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (ev) => loadScanImage(ev.target.result, file.name);
+            reader.readAsDataURL(file);
+          } else if (file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+            const reader = new FileReader();
+            reader.onload = (ev) => loadTemplateContent(ev.target.result);
+            reader.readAsText(file);
+          }
+        });
+      });
+
+      // Blend Mode & Opacity
+      blendModeSelect.onchange = (e) => {
+        state.blendMode = e.target.value;
+        updateStage();
+      };
+
+      rangeOpacity.oninput = (e) => {
+        state.opacity = Number(e.target.value) / 100;
+        updateStage();
+      };
+
+      rangeScale.oninput = (e) => {
+        state.pose.scale = Number(e.target.value) / 100;
+        updateStage();
+      };
+
+      rangeRotate.oninput = (e) => {
+        state.pose.rotate = Number(e.target.value);
+        updateStage();
+      };
+
+      numOffsetX.oninput = (e) => {
+        state.pose.x = Number(e.target.value);
+        updateStage();
+      };
+
+      numOffsetY.oninput = (e) => {
+        state.pose.y = Number(e.target.value);
+        updateStage();
+      };
+
+      chkInvert.onchange = (e) => {
+        state.invertScan = e.target.checked;
+        updateStage();
+      };
+
+      chkDragScan.onchange = (e) => {
+        state.dragScan = e.target.checked;
+        updateStage();
+      };
+
+      // View Mode Toggle Buttons
+      const btnModeOnion = document.getElementById('btnModeOnion');
+      const btnModeSplit = document.getElementById('btnModeSplit');
+      const btnModeSide = document.getElementById('btnModeSide');
+
+      btnModeOnion.onclick = () => {
+        state.viewMode = 'onion';
+        btnModeOnion.classList.add('active');
+        btnModeSplit.classList.remove('active');
+        btnModeSide.classList.remove('active');
+        updateStage();
+      };
+
+      btnModeSplit.onclick = () => {
+        state.viewMode = 'split';
+        btnModeSplit.classList.add('active');
+        btnModeOnion.classList.remove('active');
+        btnModeSide.classList.remove('active');
+        updateStage();
+      };
+
+      btnModeSide.onclick = () => {
+        state.viewMode = 'side';
+        btnModeSide.classList.add('active');
+        btnModeOnion.classList.remove('active');
+        btnModeSplit.classList.remove('active');
+        updateStage();
+      };
+
+      // Nudge Buttons
+      document.getElementById('btnNudgeUp').onclick = () => { state.pose.y -= 1; updateStage(); };
+      document.getElementById('btnNudgeDown').onclick = () => { state.pose.y += 1; updateStage(); };
+      document.getElementById('btnNudgeLeft').onclick = () => { state.pose.x -= 1; updateStage(); };
+      document.getElementById('btnNudgeRight').onclick = () => { state.pose.x += 1; updateStage(); };
+      document.getElementById('btnNudgeCenter').onclick = () => { state.pose.x = 0; state.pose.y = 0; updateStage(); };
+
+      // Zoom & Fit Controls
+      document.getElementById('btnZoomIn').onclick = () => { state.viewport.zoom = Math.min(4, state.viewport.zoom + 0.15); updateStage(); };
+      document.getElementById('btnZoomOut').onclick = () => { state.viewport.zoom = Math.max(0.2, state.viewport.zoom - 0.15); updateStage(); };
+      document.getElementById('btnZoomReset').onclick = () => { state.viewport.zoom = 1.0; state.viewport.panX = 0; state.viewport.panY = 0; updateStage(); };
+      document.getElementById('btnFitScreen').onclick = () => {
+        const vRect = viewport.getBoundingClientRect();
+        const scaleX = (vRect.width - 60) / state.docWidth;
+        const scaleY = (vRect.height - 60) / state.docHeight;
+        state.viewport.zoom = Math.min(scaleX, scaleY, 1.5);
+        state.viewport.panX = 0;
+        state.viewport.panY = 0;
+        updateStage();
+      };
+
+      // Toggle scan visibility
+      document.getElementById('btnToggleScan').onclick = () => {
+        state.scanVisible = !state.scanVisible;
+        updateStage();
+      };
+
+      // Reset Pose
+      document.getElementById('btnResetPose').onclick = () => {
+        state.pose = { x: 0, y: 0, scale: 1.0, rotate: 0.0 };
+        updateStage();
+        showToast('Scan pose reset to (0,0)');
+      };
+
+      // Sample buttons
+      document.getElementById('btnSampleScan').onclick = () => {
+        loadScanImage(generateSampleScanDataUrl(), 'sample-walmart-scan.png');
+      };
+
+      document.getElementById('btnSampleTemplate').onclick = () => {
+        loadTemplateContent(SAMPLE_TEMPLATE_HTML);
+      };
+
+      // HTML Modal
+      document.getElementById('btnEditHtml').onclick = () => {
+        txtHtmlInput.value = state.templateHtml || SAMPLE_TEMPLATE_HTML;
+        modalHtml.classList.add('open');
+      };
+      document.getElementById('btnCloseHtmlModal').onclick = () => modalHtml.classList.remove('open');
+      document.getElementById('btnCancelHtml').onclick = () => modalHtml.classList.remove('open');
+      document.getElementById('btnApplyHtml').onclick = () => {
+        loadTemplateContent(txtHtmlInput.value);
+        modalHtml.classList.remove('open');
+      };
+
+      // Shortcuts Modal
+      document.getElementById('btnShortcuts').onclick = () => modalShortcuts.classList.add('open');
+      document.getElementById('btnCloseShortcutsModal').onclick = () => modalShortcuts.classList.remove('open');
+      document.getElementById('btnOkShortcuts').onclick = () => modalShortcuts.classList.remove('open');
+
+      // Copy Calibration JSON
+      document.getElementById('btnCopyCalibration').onclick = () => {
+        const calib = {
+          recommendedScale: Number(state.pose.scale.toFixed(4)),
+          recommendedRotationDeg: Number(state.pose.rotate.toFixed(2)),
+          recommendedOffsetX: Math.round(state.pose.x),
+          recommendedOffsetY: Math.round(state.pose.y),
+          opacity: Number(state.opacity.toFixed(2)),
+          blendMode: state.blendMode
+        };
+        navigator.clipboard.writeText(JSON.stringify(calib, null, 2));
+        showToast('Calibration JSON copied to clipboard!');
+      };
+
+      // Pan Viewport by Dragging
+      let isPanning = false;
+      let panStartX, panStartY, startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.sidebar') || e.target.closest('.stage-toolbar') || state.dragScan) return;
+        isPanning = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        startX = state.viewport.panX;
+        startY = state.viewport.panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (isPanning) {
+          state.viewport.panX = startX + (e.clientX - panStartX);
+          state.viewport.panY = startY + (e.clientY - panStartY);
+          updateStage();
+        } else if (isDraggingScan) {
+          const dx = (e.clientX - scanDragStartX) / state.viewport.zoom;
+          const dy = (e.clientY - scanDragStartY) / state.viewport.zoom;
+          state.pose.x = Math.round(scanInitX + dx);
+          state.pose.y = Math.round(scanInitY + dy);
+          updateStage();
+        } else if (isDraggingCurtain) {
+          const rect = docStage.getBoundingClientRect();
+          const curX = e.clientX - rect.left;
+          state.splitRatio = Math.max(0.05, Math.min(0.95, curX / rect.width));
+          updateStage();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        isPanning = false;
+        isDraggingScan = false;
+        isDraggingCurtain = false;
+      });
+
+      // Drag Scan Layer directly
+      let isDraggingScan = false;
+      let scanDragStartX, scanDragStartY, scanInitX, scanInitY;
+
+      layerScan.addEventListener('mousedown', (e) => {
+        if (!state.dragScan) return;
+        e.stopPropagation();
+        isDraggingScan = true;
+        scanDragStartX = e.clientX;
+        scanDragStartY = e.clientY;
+        scanInitX = state.pose.x;
+        scanInitY = state.pose.y;
+      });
+
+      // Curtain Divider Dragging
+      let isDraggingCurtain = false;
+      curtainDivider.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        isDraggingCurtain = true;
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        const step = e.shiftKey ? 10 : 1;
+
+        switch (e.key) {
+          case ' ':
+          case 'v':
+          case 'V':
+            e.preventDefault();
+            state.scanVisible = !state.scanVisible;
+            updateStage();
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            state.pose.y -= step;
+            updateStage();
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            state.pose.y += step;
+            updateStage();
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            state.pose.x -= step;
+            updateStage();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            state.pose.x += step;
+            updateStage();
+            break;
+          case '[':
+            e.preventDefault();
+            state.opacity = Math.max(0, state.opacity - 0.05);
+            updateStage();
+            break;
+          case ']':
+            e.preventDefault();
+            state.opacity = Math.min(1, state.opacity + 0.05);
+            updateStage();
+            break;
+          case 'd':
+          case 'D':
+            state.blendMode = 'difference';
+            updateStage();
+            showToast('Blend: Difference');
+            break;
+          case 'm':
+          case 'M':
+            state.blendMode = 'multiply';
+            updateStage();
+            showToast('Blend: Multiply');
+            break;
+          case 'n':
+          case 'N':
+            state.blendMode = 'normal';
+            updateStage();
+            showToast('Blend: Normal');
+            break;
+          case 'r':
+          case 'R':
+            state.pose = { x: 0, y: 0, scale: 1.0, rotate: 0.0 };
+            updateStage();
+            showToast('Reset Pose');
+            break;
+          case '0':
+            state.viewport = { zoom: 1.0, panX: 0, panY: 0 };
+            updateStage();
+            showToast('Reset Viewport');
+            break;
+          case '?':
+            modalShortcuts.classList.add('open');
+            break;
+        }
+      });
+    }
+
+    // Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      // Auto-load built-in sample so it's instantly interactive
+      loadScanImage(generateSampleScanDataUrl(), 'sample-receipt-scan.png');
+      loadTemplateContent(SAMPLE_TEMPLATE_HTML);
+      updateStage();
+    });
+  </script>
+</body>
+</html>

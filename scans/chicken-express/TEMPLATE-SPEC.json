@@ -1,0 +1,215 @@
+{
+  "specVersion": "1.0.0",
+  "document": {
+    "id": "chicken-express-league-city",
+    "name": "Chicken Express League City Kitchen Ticket",
+    "description": "80mm-class restaurant kitchen / guest ticket measured from a public League City photo (deskewed +0.1°, cropped to paper, working copy 576×960).",
+    "category": "receipt",
+    "sourceScan": {
+      "path": "scans/chicken-express/scan.png",
+      "width": 576,
+      "height": 960,
+      "dpi": 146,
+      "notes": "Source 382×680 JPEG from where-e.com, paper crop 283×497, scaled to 576 wide. Physical paper ≈80mm thermal. ZIP last digit clipped on the photo; store ZIP is 77573."
+    }
+  },
+  "page": {
+    "width": 576,
+    "height": 960,
+    "unit": "px",
+    "backgroundColor": "#f7f6f2",
+    "margins": {
+      "top": 102,
+      "right": 40,
+      "bottom": 40,
+      "left": 32
+    },
+    "columns": 40,
+    "gridGutter": 0
+  },
+  "typography": {
+    "logoLockup": {
+      "fontFamily": "scan raster",
+      "fallback": "Georgia, Times New Roman, serif",
+      "source": "assets/logo.png cropped from this ticket",
+      "fontSize": "0",
+      "fontWeight": "700",
+      "fontStyle": "normal",
+      "lineHeight": "0",
+      "letterSpacing": "0",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "bodyMono": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "fontStyle": "normal",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    },
+    "storeCenter": {
+      "fontFamily": "Share Tech Mono",
+      "fallback": "Courier New, ui-monospace, monospace",
+      "source": "local TTF (ShareTechMono-Regular.ttf)",
+      "fontSize": "22px",
+      "fontWeight": "400",
+      "fontStyle": "normal",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "textTransform": "none",
+      "color": "#000000"
+    }
+  },
+  "colors": {
+    "inkPrimary": "#000000",
+    "paper": "#f7f6f2",
+    "paperTint": "#fffdf6"
+  },
+  "assets": [
+    {
+      "id": "chicken-express-logo",
+      "path": "scans/chicken-express/assets/logo.png",
+      "role": "logo",
+      "width": 325,
+      "height": 114,
+      "format": "png",
+      "description": "Thermal lockup: serif Chicken wordmark, chicken head, EXPRESS with rules. Isolated from this ticket."
+    }
+  ],
+  "variables": [
+    { "key": "storeName", "label": "Store name", "type": "string", "defaultValue": "CHICKEN EXPRESS", "required": true },
+    { "key": "address1", "label": "Street", "type": "string", "defaultValue": "1806 E Main St.", "required": true },
+    { "key": "address2", "label": "City / ST / ZIP", "type": "string", "defaultValue": "League City, TX 77573", "required": true },
+    { "key": "phone", "label": "Phone", "type": "string", "defaultValue": "281-316-2804", "required": true },
+    { "key": "registerNumber", "label": "REGISTER #", "type": "string", "defaultValue": "1", "required": true },
+    { "key": "orderNumber", "label": "Ordr#", "type": "string", "defaultValue": "163", "required": true },
+    { "key": "date", "label": "Date", "type": "date", "defaultValue": "2019-01-29", "required": true },
+    { "key": "time", "label": "Time", "type": "string", "defaultValue": "16:26", "required": true },
+    { "key": "paid", "label": "Paid", "type": "boolean", "defaultValue": true, "required": false },
+    { "key": "hereMark", "label": "HERE mark", "type": "string", "defaultValue": "++++ HERE ++++", "required": false },
+    { "key": "seat", "label": "Seat", "type": "string", "defaultValue": "1", "required": false },
+    {
+      "key": "items",
+      "label": "Line items",
+      "type": "array",
+      "required": true,
+      "defaultValue": [
+        { "qty": "<3pc>", "name": "CHICK COMB", "modifiers": ["BREAST", "THIGH", "LEG", "REG OKRA", "BISC"] },
+        { "qty": "(2)", "name": "LRG COUNTER", "modifiers": [] },
+        { "qty": "<4>", "name": "TENDER COMBO", "modifiers": ["<4> REGULAR", "REG GREEN BEANS", "BISC"] }
+      ]
+    },
+    { "key": "total", "label": "TOTAL", "type": "currency", "defaultValue": 17.37, "required": true }
+  ],
+  "blocks": [
+    {
+      "id": "blk-logo",
+      "role": "logo",
+      "bbox": { "x": 109, "y": 102, "width": 325, "height": 114 },
+      "alignment": "center",
+      "confidence": "high",
+      "notes": "Serif Chicken + mascot + EXPRESS. Raster from this ticket."
+    },
+    {
+      "id": "blk-store",
+      "role": "header",
+      "bbox": { "x": 32, "y": 209, "width": 512, "height": 105 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "binding": "storeName,address1,address2,phone",
+      "content": "** CHICKEN EXPRESS ** / 1806 E Main St. / League City, TX 77573 / PH: 281-316-2804",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-stars",
+      "role": "rule",
+      "bbox": { "x": 35, "y": 334, "width": 501, "height": 20 },
+      "styleToken": "bodyMono",
+      "alignment": "center",
+      "content": "****************************************",
+      "confidence": "medium",
+      "notes": "Full-width asterisk rule. Photo crop counted ~25 visible stars; 40-col rule matches register span."
+    },
+    {
+      "id": "blk-register",
+      "role": "meta",
+      "bbox": { "x": 29, "y": 404, "width": 508, "height": 52 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "binding": "registerNumber,date,orderNumber,time",
+      "content": "REGISTER #1 … 1/29/2019 / Ordr#163 … 4:26 PM",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-paid",
+      "role": "text",
+      "bbox": { "x": 126, "y": 475, "width": 283, "height": 22 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "content": "*** PAID ***",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-here",
+      "role": "text",
+      "bbox": { "x": 36, "y": 515, "width": 421, "height": 22 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "binding": "hereMark",
+      "content": "++++ HERE ++++",
+      "confidence": "high",
+      "notes": "Four plus signs each side of HERE (thermal pluses can look spaced)."
+    },
+    {
+      "id": "blk-seat",
+      "role": "text",
+      "bbox": { "x": 126, "y": 585, "width": 283, "height": 22 },
+      "styleToken": "storeCenter",
+      "alignment": "center",
+      "binding": "seat",
+      "content": "*** Seat 1 ***",
+      "confidence": "exact"
+    },
+    {
+      "id": "blk-items",
+      "role": "table",
+      "bbox": { "x": 32, "y": 609, "width": 512, "height": 230 },
+      "styleToken": "bodyMono",
+      "alignment": "left",
+      "binding": "items",
+      "confidence": "high",
+      "notes": "Qty glued or spaced before name; modifiers indented 2 spaces. Dashed rules between items."
+    },
+    {
+      "id": "blk-total",
+      "role": "totals",
+      "bbox": { "x": 32, "y": 860, "width": 512, "height": 28 },
+      "styleToken": "bodyMono",
+      "alignment": "right",
+      "binding": "total",
+      "content": "TOTAL: $17.37",
+      "confidence": "high"
+    }
+  ],
+  "qa": {
+    "overlayAlignment": {
+      "recommendedScale": 1.0,
+      "recommendedRotationDeg": 0.0,
+      "recommendedOffsetX": 0,
+      "recommendedOffsetY": 0
+    },
+    "verifiedDate": "2026-09-06",
+    "knownDeviations": [
+      "Source photo is 382×680; working copy is an upscale. Overlay will show photo grain and hollow thermal outlines.",
+      "ZIP last glyph is clipped on the photo; template prints 77573 (League City).",
+      "Body face is Share Tech Mono, not the worn ESC/POS bitmap.",
+      "Logo is a thresholded crop from this ticket, not the official color mark.",
+      "This ticket has no line prices or tax — only TOTAL."
+    ]
+  }
+}

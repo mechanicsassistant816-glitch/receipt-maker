@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Depot Lubbock #0505 — receipt template</title>
+  <link rel="stylesheet" href="template.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+</head>
+<body class="template-only">
+  <article class="receipt" id="receipt"></article>
+  <script>
+    const DATA = {
+      manager: "PETE PETERSON",
+      city: "ELIZABETHTOWN, KY 42701",
+      phone: "(270)763-6827",
+      meta: "2316 00052 42433  01/28/20  03:07 PM",
+      checkout: "SALE SELF CHECKOUT",
+      items: [
+        ["616013120262", "14G EGALV10' <A>", "14 GA STRUT CHANNEL SILVER X 10'", 4, 19.65, 78.60],
+        ["887480053500", "HEX BOLT <A>", "1/4-20\"X1\" HEX BOLT HDG-15PK", 2, 3.91, 7.82],
+        ["887480072907", "GALVWAHSER <A>", "WASHER CUT 3/8 GALV BOX-100PK", 1, 24.30, 24.30],
+        ["887480040609", "3/8HEXNUTGAL <A>", "HEX NUTS GALV 3/8-100PK", 1, 24.30, 24.30],
+        ["887480055306", "HEX BOLT <A>", "3/8-16\"X1-1/2\" HEX BOLT HDG-15PK", 1, 10.12, 10.12],
+        ["075114014137", "STRUT NUT <A>", "1/4\" NYLON CONE NUT GOLD PK/5", 4, 3.24, 12.96],
+      ],
+      subtotal: 158.10,
+      tax: 9.49,
+      total: 167.59,
+      last4: "2990",
+      auth: "04578G",
+      job: "PERSIMMON RIDGE",
+      barcode: "23165242433012820207155",
+      surveyId: "H89 87471 85207",
+      surveyPw: "20078 85155",
+    };
+
+    const root = document.getElementById("receipt");
+    const p = (text, cls) => {
+      const el = document.createElement("p");
+      if (cls) el.className = cls;
+      el.textContent = text;
+      root.appendChild(el);
+      return el;
+    };
+
+    p("THE HOME DEPOT", "hd-logo");
+    p("More saving. More doing.℠", "hd-slogan");
+    p(`STORE MANAGER: ${DATA.manager}`);
+    p(DATA.city);
+    p(DATA.phone);
+    p(DATA.meta);
+    p(DATA.checkout);
+
+    for (const [sku, label, desc, qty, each, total] of DATA.items) {
+      const row = document.createElement("div");
+      row.className = "hd-row";
+      row.innerHTML = `<span>${sku} ${label}</span><span class="hd-amt">${total.toFixed(2)}</span>`;
+      root.appendChild(row);
+      p(desc);
+      if (qty > 1) p(`${qty}@${each.toFixed(2)}`, "hd-amt");
+    }
+
+    p(`SUBTOTAL  ${DATA.subtotal.toFixed(2)}`);
+    p(`SALES TAX ${DATA.tax.toFixed(2)}`);
+    p(`TOTAL $${DATA.total.toFixed(2)}`);
+    p(`XXXXXXXXXXXX${DATA.last4} VISA`);
+    p(`USD$ ${DATA.total.toFixed(2)}`);
+    p(`AUTH CODE ${DATA.auth}/0525196`);
+    p(`Chip Read  AID A0000000031010`);
+    p(`P.O.#/JOB NAME: ${DATA.job}`);
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.classList.add("hd-barcode");
+    root.appendChild(svg);
+    JsBarcode(svg, DATA.barcode, { format: "CODE128", displayValue: false, margin: 0, height: 52, width: 1.15 });
+
+    p("*************** RETURN POLICY ***************", "hd-center");
+    p("POLICY ID  DAYS  POLICY EXPIRES ON", "hd-center");
+    p("1        90    04/27/2020", "hd-center");
+    p("************* DID WE NAIL IT? *************", "hd-center");
+    p("www.homedepot.com/survey", "hd-center");
+    p(`User ID: ${DATA.surveyId}`, "hd-center");
+    p(`PASSWORD: ${DATA.surveyPw}`, "hd-center");
+  </script>
+</body>
+</html>
