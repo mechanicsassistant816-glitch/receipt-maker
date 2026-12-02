@@ -86,8 +86,28 @@ import {
   homeDepotScanTokens,
   lowesScanTokens,
 } from "./scanCalibrate";
+import {
+  fetchImportedList,
+  fetchImportedSession,
+  importedScanUrl,
+} from "./imported/api";
+import {
+  loadActiveImportedId,
+  mergeSessionFromStorage,
+  saveActiveImportedId,
+  saveImportedEdits,
+  saveImportedLayout,
+} from "./imported/session";
+import { SpecReceiptEditor } from "./imported/SpecReceiptEditor";
+import { SpecReceiptPreview } from "./imported/SpecReceiptPreview";
+import type { ImportedListEntry, ImportedSession } from "./imported/bundleTypes";
 
-type TemplateId = "walmart" | "chicken-express" | "lowes" | "home-depot";
+type TemplateId =
+  | "walmart"
+  | "chicken-express"
+  | "lowes"
+  | "home-depot"
+  | "imported";
 
 const TEMPLATE_KEY = "receipt-maker:template";
 const OVERLAY_KEY = "receipt-maker:overlay-v4";
@@ -131,7 +151,11 @@ function overlayStorageKey(
   template: TemplateId,
   hdStyle: HomeDepotReceiptStyle = "retail",
   lwStyle: LowesReceiptStyle = "lubbock-live",
+  importedId: string | null = null,
 ): string {
+  if (template === "imported" && importedId) {
+    return `receipt-maker:overlay-imported-v1:${importedId}`;
+  }
   if (template === "chicken-express") return CE_OVERLAY_KEY;
   if (template === "lowes") {
     if (lwStyle === "psc-reference") return LW_OVERLAY_PSC_KEY;
@@ -149,7 +173,11 @@ function overlayScanUrl(
   template: TemplateId,
   hdStyle: HomeDepotReceiptStyle = "retail",
   lwStyle: LowesReceiptStyle = "lubbock-live",
+  importedId: string | null = null,
 ): string {
+  if (template === "imported" && importedId) {
+    return importedScanUrl(importedId);
+  }
   if (template === "chicken-express") return chickenScanUrl;
   if (template === "lowes") {
     if (lwStyle === "psc-reference") return lowesPscScanUrl;
@@ -169,6 +197,7 @@ function loadTemplate(): TemplateId {
     if (stored === "chicken-express") return "chicken-express";
     if (stored === "lowes") return "lowes";
     if (stored === "home-depot") return "home-depot";
+    if (stored === "imported") return "imported";
     return "walmart";
   } catch {
     return "walmart";
@@ -202,6 +231,9 @@ function defaultOverlay(template: TemplateId): OverlayState {
   }
   if (template === "home-depot") {
     return { ...base, opacity: 0.5, scale: 100, y: 0 };
+  }
+  if (template === "imported") {
+    return { ...base, on: true, opacity: 0.5, scale: 100, y: 0 };
   }
   return base;
 }
@@ -242,6 +274,7 @@ function loadOverlay(
   template: TemplateId = "walmart",
   hdStyle: HomeDepotReceiptStyle = "retail",
   lwStyle: LowesReceiptStyle = "lubbock-live",
+  importedId: string | null = null,
 ): OverlayState {
   try {
     if (template === "lowes" && lwStyle === "lubbock-live") {
@@ -253,7 +286,7 @@ function loadOverlay(
         }
       }
     }
-    let key = overlayStorageKey(template, hdStyle, lwStyle);
+    let key = overlayStorageKey(template, hdStyle, lwStyle, importedId);
     let raw = localStorage.getItem(key);
     if (!raw && template === "lowes" && lwStyle === "lubbock-live") {
       raw =
@@ -293,6 +326,14 @@ export function App() {
   );
   const [lowes, setLowes] = useState<LowesData>(() => loadLowes());
   const [homeDepot, setHomeDepot] = useState<HomeDepotData>(() => loadHomeDepot());
+  const [importedCatalog, setImportedCatalog] = useState<ImportedListEntry[]>(
+    [],
+  );
+  const [activeImportedId, setActiveImportedId] = useState<string | null>(() =>
+    loadActiveImportedId(),
+  );
+  const [importedSession, setImportedSession] =
+    useState<ImportedSession | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [lineTuneSelection, setLineTuneSelection] = useState<
     Array<{ lineId: string; part: LinePartId }>
@@ -356,6 +397,8 @@ export function App() {
   const chickenRef = useRef(chicken);
   const lowesRef = useRef(lowes);
   const homeDepotRef = useRef(homeDepot);
+  const importedSessionRef = useRef(importedSession);
+  const activeImportedIdRef = useRef(activeImportedId);
   const templateRef = useRef(template);
   const moveOriginsRef = useRef<Record<string, LayoutPose>>({});
   selectedRef.current = selectedIds;
@@ -363,9 +406,20 @@ export function App() {
   chickenRef.current = chicken;
   lowesRef.current = lowes;
   homeDepotRef.current = homeDepot;
+  importedSessionRef.current = importedSession;
+  activeImportedIdRef.current = activeImportedId;
   templateRef.current = template;
 
   function patchActiveLayout(updater: (layout: LayoutMap) => LayoutMap) {
+    if (templateRef.current === "imported") {
+      setImportedSession((current) => {
+        if (!current) return current;
+        const layout = updater(current.layout);
+        saveImportedLayout(current.templateId, layout);
+        return { ...current, layout };
+      });
+      return;
+    }
     if (templateRef.current === "chicken-express") {
       setChicken((current) => ({ ...current, layout: updater(current.layout) }));
     } else if (templateRef.current === "lowes") {
@@ -480,6 +534,61 @@ export function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [template]);
+
+  async function refreshImportedCatalog() {
+    const list = await fetchImportedList();
+    setImportedCatalog(list);
+  }
+
+  async function openImportedTemplate(templateId: string) {
+    const session = await fetchImportedSession(templateId);
+    if (!session) return;
+    const merged = mergeSessionFromStorage(session);
+    setImportedSession(merged);
+    setActiveImportedId(templateId);
+    saveActiveImportedId(templateId);
+    setSelectedIds([]);
+    setTemplate("imported");
+    localStorage.setItem(TEMPLATE_KEY, "imported");
+    const overlayKey = overlayStorageKey(
+      "imported",
+      "retail",
+      "lubbock-live",
+      templateId,
+    );
+    const raw = localStorage.getItem(overlayKey);
+    if (raw) {
+      setOverlay(
+        parseOverlayPartial(
+          "imported",
+          JSON.parse(raw) as Partial<OverlayState>,
+        ),
+      );
+    } else {
+      setOverlay(
+        parseOverlayPartial("imported", {
+          on: true,
+          opacity: merged.overlayDefaults.opacity,
+          x: merged.overlayDefaults.x,
+          y: merged.overlayDefaults.y,
+          scale: merged.overlayDefaults.scale,
+          rotate: merged.overlayDefaults.rotate,
+        }),
+      );
+    }
+  }
+
+  useEffect(() => {
+    void refreshImportedCatalog();
+    const params = new URLSearchParams(window.location.search);
+    const importId = params.get("import");
+    if (importId) void openImportedTemplate(importId);
+  }, []);
+
+  useEffect(() => {
+    if (template !== "imported" || !activeImportedId || importedSession) return;
+    void openImportedTemplate(activeImportedId);
+  }, [template, activeImportedId, importedSession]);
 
   function nextLinePartSelection(
     prev: Array<{ lineId: string; part: LinePartId }>,
@@ -683,13 +792,15 @@ export function App() {
   function moveStart(id: string) {
     const ids = selectedRef.current.includes(id) ? selectedRef.current : [id];
     const layout =
-      templateRef.current === "chicken-express"
-        ? chickenRef.current.layout
-        : templateRef.current === "lowes"
-          ? lowesRef.current.layout
-          : templateRef.current === "home-depot"
-            ? homeDepotRef.current.layout
-            : dataRef.current.layout;
+      templateRef.current === "imported"
+        ? (importedSessionRef.current?.layout ?? {})
+        : templateRef.current === "chicken-express"
+          ? chickenRef.current.layout
+          : templateRef.current === "lowes"
+            ? lowesRef.current.layout
+            : templateRef.current === "home-depot"
+              ? homeDepotRef.current.layout
+              : dataRef.current.layout;
     moveOriginsRef.current = Object.fromEntries(
       ids.map((itemId) => [itemId, getPose(layout, itemId)]),
     );
@@ -1148,7 +1259,9 @@ export function App() {
             ? `lowes-${lowes.invoiceNumber || "preview"}.png`
             : template === "home-depot"
               ? `home-depot-${homeDepot.transactionNumber || "preview"}.png`
-              : `receipt-${data.transactionNumber || "preview"}.png`;
+              : template === "imported"
+                ? `imported-${importedSession?.templateId ?? "preview"}.png`
+                : `receipt-${data.transactionNumber || "preview"}.png`;
       link.href = url;
       link.click();
     } catch (error) {
@@ -1164,28 +1277,38 @@ export function App() {
         template,
         template === "home-depot" ? homeDepotRef.current.receiptStyle : "retail",
         template === "lowes" ? lowesRef.current.receiptStyle : "lubbock-live",
+        template === "imported" ? activeImportedIdRef.current : null,
       ),
       JSON.stringify(overlay),
     );
+    localStorage.setItem(TEMPLATE_KEY, next);
     setTemplate(next);
     setSelectedIds([]);
+    const nextImportedId =
+      next === "imported" ? activeImportedIdRef.current : null;
     setOverlay(
       loadOverlay(
         next,
         next === "home-depot" ? homeDepotRef.current.receiptStyle : "retail",
         next === "lowes" ? lowesRef.current.receiptStyle : "lubbock-live",
+        nextImportedId,
       ),
     );
+    if (next === "imported") {
+      void refreshImportedCatalog();
+    }
   }
 
   const activeLayout =
-    template === "chicken-express"
-      ? chicken.layout
-      : template === "lowes"
-        ? lowes.layout
-        : template === "home-depot"
-          ? homeDepot.layout
-          : data.layout;
+    template === "imported"
+      ? (importedSession?.layout ?? {})
+      : template === "chicken-express"
+        ? chicken.layout
+        : template === "lowes"
+          ? lowes.layout
+          : template === "home-depot"
+            ? homeDepot.layout
+            : data.layout;
   const selectedItemName = (() => {
     const id = selectedIds[selectedIds.length - 1];
     if (!id?.startsWith("item:")) return undefined;
@@ -1233,6 +1356,13 @@ export function App() {
           onClick={() => switchTemplate("home-depot")}
         >
           Home Depot
+        </button>
+        <button
+          type="button"
+          className={`app-tab${template === "imported" ? " active" : ""}`}
+          onClick={() => switchTemplate("imported")}
+        >
+          Imported
         </button>
       </nav>
       {template === "walmart" ? (
@@ -1311,6 +1441,59 @@ export function App() {
           printerConnected={printerConnected}
           printerStatus={printerStatus}
         />
+      ) : template === "imported" ? (
+        importedSession ? (
+          <SpecReceiptEditor
+            session={importedSession}
+            catalog={importedCatalog}
+            activeId={activeImportedId}
+            onPickTemplate={(id) => void openImportedTemplate(id)}
+            onChange={(next) => {
+              setImportedSession(next);
+              saveImportedEdits(next.templateId, next.initialData);
+            }}
+            onRefreshList={() => void refreshImportedCatalog()}
+            onPrint={() => {
+              void sendToPrinter();
+            }}
+            onDownload={() => {
+              void downloadPng();
+            }}
+            printBusy={printBusy}
+            printerConnected={printerConnected}
+            printerStatus={printerStatus}
+          />
+        ) : (
+          <aside className="editor">
+            <header className="editor-header">
+              <h1>Imported receipt</h1>
+              <p className="hint">
+                No template loaded. Clone a receipt on Layout Cloner and click Open
+                in Receipt Maker, or pick one below.
+              </p>
+            </header>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => void refreshImportedCatalog()}
+            >
+              Refresh from inbox
+            </button>
+            <ul className="imported-catalog">
+              {importedCatalog.map((t) => (
+                <li key={t.templateId}>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => void openImportedTemplate(t.templateId)}
+                  >
+                    {t.displayName}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
       ) : (
         <HomeDepotEditor
           data={homeDepot}
@@ -1578,6 +1761,18 @@ export function App() {
                     selectedLineParts={lineTuneSelection}
                     onLinePartPointerDown={onLinePartPointerDown}
                   />
+                ) : template === "imported" && importedSession ? (
+                  <SpecReceiptPreview
+                    session={importedSession}
+                    selectedIds={selectedIds}
+                    onSelect={selectBlock}
+                    onClearSelection={clearSelection}
+                    onMoveStart={moveStart}
+                    onMove={moveBy}
+                    onPose={updatePose}
+                  />
+                ) : template === "imported" ? (
+                  <p className="hint">Select an imported template in the editor column.</p>
                 ) : (
                   <HomeDepotPreview
                     data={homeDepot}
@@ -1604,6 +1799,7 @@ export function App() {
                     template,
                     template === "home-depot" ? homeDepot.receiptStyle : "retail",
                     template === "lowes" ? lowes.receiptStyle : "lubbock-live",
+                    template === "imported" ? activeImportedId : null,
                   )}
                   alt="Reference scan overlay"
                   draggable={false}

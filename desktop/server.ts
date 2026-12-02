@@ -13,6 +13,7 @@ import { dirname, extname, join, resolve, sep } from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { fileURLToPath } from "node:url";
 import { handleReceiptApi } from "../print/api";
+import { readClonerPublicUrl } from "../print/clonerOrigin";
 import { setPrinterScriptPath } from "../print/windowsPrinter";
 
 const HOST = "127.0.0.1";
@@ -245,6 +246,12 @@ async function main(): Promise<void> {
   console.log("  Close this window to quit.");
   console.log("");
   openBrowser(url);
+
+  const clonerUrl = readClonerPublicUrl();
+  if (clonerUrl) {
+    console.log(`  Layout Cloner: ${clonerUrl}`);
+    openBrowser(clonerUrl);
+  }
 }
 
 main().catch((error: unknown) => {

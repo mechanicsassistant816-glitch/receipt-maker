@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
@@ -94,6 +101,15 @@ run(csc, [
   ...resources.map(([file, name]) => `/resource:${file.replaceAll("/", "\\")},${name}`),
 ]);
 
+const clonerExample = join(releaseDir, "cloner.url.example");
+if (existsSync(join(root, "release", "cloner.url.example"))) {
+  writeFileSync(
+    clonerExample,
+    readFileSync(join(root, "release", "cloner.url.example")),
+  );
+}
+
 console.log("");
 console.log("release\\ReceiptMaker.exe");
 console.log("release\\Ipirit-iPRT-Driver-Setup.exe");
+console.log("Copy release/cloner.url.example → release/cloner.url and set your Abliterated cloner URL.");

@@ -13,7 +13,9 @@
     "qa:runs": "node scripts/qa-runs.mjs",
     "qa:sheet": "node scripts/qa-sheet.mjs",
     "bake:lowes": "node scripts/export-bake-from-leveldb.mjs",
-    "qa:bands": "node scripts/qa-compare.mjs"
+    "qa:bands": "node scripts/qa-compare.mjs",
+    "bundle:golden": "node scripts/build-golden-import-bundle.mjs",
+    "qa:import-golden": "node scripts/qa-import-golden.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

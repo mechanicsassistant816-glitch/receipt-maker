@@ -6,5 +6,6 @@ dist/.git/
 release/
 .DS_Store
 qa-out.txt
+fixtures/golden-import-bundle.json
 USB003
 

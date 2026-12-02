@@ -60,6 +60,21 @@ Each style keeps its own field values, layout poses, and overlay calibration in 
 
 ---
 
+## Layout Cloner → Imported tab
+
+Cloned receipts use **ReceiptImportBundle v1** (see [docs/receipt-import-bundle-v1.md](../docs/receipt-import-bundle-v1.md)). After import, open Receipt Maker **Imported** tab or `/?import=<templateId>`.
+
+Local test:
+
+```bash
+npm run bundle:golden
+npx tsx scripts/test-golden-import.mjs
+```
+
+With dev server: `npm run qa:import-golden`
+
+---
+
 ## Standalone Overlay QA Tool
 
 Open `scans/_overlay/index.html` in any web browser to perform visual diffing without running the main development server:
