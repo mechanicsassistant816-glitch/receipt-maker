@@ -13,6 +13,8 @@ export type LinePartAdjust = {
   scale: number;
   /** Horizontal scale only (1 = 100%). */
   scaleX: number;
+  /** Vertical scale only (1 = 100%). */
+  scaleY: number;
 };
 
 export type LineAdjustRow = Partial<Record<LinePartId, LinePartAdjust>>;
@@ -36,13 +38,14 @@ export const EMPTY_LINE_PART: LinePartAdjust = {
   y: 0,
   scale: 1,
   scaleX: 1,
+  scaleY: 1,
 };
 
 /** Scan-matched nudges for locked rows (never read from saved lineAdjust). */
 export const DEFAULT_LUBBOCK_LINE_ADJUST: LineAdjustMap = {
   "count:items": {
-    label: { x: -1, y: 0, scale: 1, scaleX: 1 },
-    amt: { x: 4, y: 0, scale: 1, scaleX: 1 },
+    label: { x: -1, y: 0, scale: 1, scaleX: 1, scaleY: 1 },
+    amt: { x: 4, y: 0, scale: 1, scaleX: 1, scaleY: 1 },
   },
 };
 
@@ -59,6 +62,8 @@ function bakedLockedLinePart(
       Number.isFinite(baked.scale) && baked.scale > 0 ? baked.scale : 1,
     scaleX:
       Number.isFinite(baked.scaleX) && baked.scaleX > 0 ? baked.scaleX : 1,
+    scaleY:
+      Number.isFinite(baked.scaleY) && baked.scaleY > 0 ? baked.scaleY : 1,
   };
 }
 
@@ -97,6 +102,11 @@ export function footFeedbackLineId(index: number): string {
 
 export const FOOT_FEEDBACK_RULE_ID = "foot:feedback:rule";
 export const FOOT_FEEDBACK_RULE_BOTTOM_ID = "foot:feedback:rule-bottom";
+export const FOOT_FEEDBACK_RAIL_LEFT_ID = "foot:feedback:rail-left";
+export const FOOT_FEEDBACK_RAIL_RIGHT_ID = "foot:feedback:rail-right";
+
+/** Vertical side columns beside the feedback body (scan-matched). */
+export const LW_LUBBOCK_FEEDBACK_RAIL_LINES = 13;
 
 export function isLubbockLineAdjustLocked(lineId: string): boolean {
   if (!LUBBOCK_LINE_TUNE_HEADER_LOCKED) return false;
@@ -135,6 +145,8 @@ export function sanitizeLubbockLineAdjust(map: LineAdjustMap | undefined): LineA
           Number.isFinite(raw.scale) && raw.scale > 0 ? raw.scale : 1,
         scaleX:
           Number.isFinite(raw.scaleX) && raw.scaleX > 0 ? raw.scaleX : 1,
+        scaleY:
+          Number.isFinite(raw.scaleY) && raw.scaleY > 0 ? raw.scaleY : 1,
       };
       if (!isLinePartEmpty(adj)) next[part] = adj;
     }
@@ -171,6 +183,10 @@ export function getLinePartAdjust(
           Number.isFinite(saved.scaleX) && saved.scaleX > 0
             ? saved.scaleX
             : 1,
+        scaleY:
+          Number.isFinite(saved.scaleY) && saved.scaleY > 0
+            ? saved.scaleY
+            : 1,
       };
     }
     return bakedLockedLinePart(lineId, part);
@@ -187,6 +203,10 @@ export function getLinePartAdjust(
       Number.isFinite(row?.scaleX) && (row!.scaleX as number) > 0
         ? (row!.scaleX as number)
         : 1,
+    scaleY:
+      Number.isFinite(row?.scaleY) && (row!.scaleY as number) > 0
+        ? (row!.scaleY as number)
+        : 1,
   };
 }
 
@@ -195,7 +215,8 @@ function isLinePartEmpty(adjust: LinePartAdjust): boolean {
     adjust.x === 0 &&
     adjust.y === 0 &&
     adjust.scale === 1 &&
-    adjust.scaleX === 1
+    adjust.scaleX === 1 &&
+    adjust.scaleY === 1
   );
 }
 
@@ -204,13 +225,14 @@ export function linePartStyle(
   lineId: string,
   part: LinePartId,
 ): CSSProperties | undefined {
-  const { x, y, scale, scaleX } = getLinePartAdjust(map, lineId, part);
-  if (isLinePartEmpty({ x, y, scale, scaleX })) return undefined;
+  const { x, y, scale, scaleX, scaleY } = getLinePartAdjust(map, lineId, part);
+  if (isLinePartEmpty({ x, y, scale, scaleX, scaleY })) return undefined;
   const transforms: string[] = [];
   if (x !== 0 || y !== 0) {
     transforms.push(`translate(${x}ch, ${y}px)`);
   }
   if (scaleX !== 1) transforms.push(`scaleX(${scaleX})`);
+  if (scaleY !== 1) transforms.push(`scaleY(${scaleY})`);
   if (scale !== 1) transforms.push(`scale(${scale})`);
   return {
     transform: transforms.join(" "),
@@ -241,6 +263,7 @@ export function setLinePartAdjust(
       y: adjust.y,
       scale: Math.round(adjust.scale * 100) / 100,
       scaleX: Math.round(adjust.scaleX * 100) / 100,
+      scaleY: Math.round(adjust.scaleY * 100) / 100,
     };
   }
   if (Object.keys(row).length === 0) {
@@ -265,6 +288,29 @@ export function nudgeLinePart(
     x: cur.x + dx,
     y: cur.y + dy,
   });
+}
+
+export function linePickKey(lineId: string, part: LinePartId): string {
+  return `${lineId}::${part}`;
+}
+
+export function moveLineParts(
+  map: LineAdjustMap | undefined,
+  picks: ReadonlyArray<{ lineId: string; part: LinePartId }>,
+  dxCh: number,
+  dyPx: number,
+): LineAdjustMap {
+  let next = { ...(map ?? {}) };
+  for (const { lineId, part } of picks) {
+    if (isLubbockLineAdjustLocked(lineId)) continue;
+    const cur = getLinePartAdjust(next, lineId, part);
+    next = setLinePartAdjust(next, lineId, part, {
+      ...cur,
+      x: Math.round((cur.x + dxCh) * 1000) / 1000,
+      y: Math.round(cur.y + dyPx),
+    });
+  }
+  return next;
 }
 
 export function buildLowesLineCatalog(data: LowesData): LineCatalogEntry[] {
@@ -382,7 +428,14 @@ export function buildLowesLineCatalog(data: LowesData): LineCatalogEntry[] {
         hasStarParts: true,
       });
       LOWES_LUBBOCK_FEEDBACK_LINES.forEach((row, i) => {
-        if (row.kind === "blank") return;
+        if (row.kind === "blank") {
+          lines.push({
+            id: footFeedbackLineId(i),
+            label: `Feedback — spacer (${i})`,
+            hasAmt: false,
+          });
+          return;
+        }
         const preview =
           /^YOUR\s+ID #/i.test(row.text) && data.surveyId.trim()
             ? `YOUR  ID #${data.surveyId.trim()}`
@@ -391,8 +444,17 @@ export function buildLowesLineCatalog(data: LowesData): LineCatalogEntry[] {
           id: footFeedbackLineId(i),
           label: `Feedback — ${preview.slice(0, 26)}`,
           hasAmt: false,
-          hasStarParts: true,
         });
+      });
+      lines.push({
+        id: FOOT_FEEDBACK_RAIL_LEFT_ID,
+        label: "Feedback — left rail (13×*)",
+        hasAmt: false,
+      });
+      lines.push({
+        id: FOOT_FEEDBACK_RAIL_RIGHT_ID,
+        label: "Feedback — right rail (13×*)",
+        hasAmt: false,
       });
       lines.push({
         id: FOOT_FEEDBACK_RULE_BOTTOM_ID,

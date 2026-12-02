@@ -21,6 +21,8 @@ type Props = {
   onSelectLine: (lineId: string, part: LinePartId) => void;
   onLineAdjust: (map: LineAdjustMap) => void;
   onResetAll: () => void;
+  onSave?: () => void;
+  saveStatus?: string | null;
 };
 
 function partInputs(
@@ -130,6 +132,25 @@ function partInputs(
             }}
           />
         </label>
+        <label>
+          Scale Y %
+          <input
+            type="number"
+            min={40}
+            max={250}
+            step={1}
+            disabled={disabled}
+            value={disabled ? "" : Math.round(adjust.scaleY * 100)}
+            onChange={(e) => {
+              const pct = Number.parseInt(e.target.value, 10);
+              if (!Number.isFinite(pct)) return;
+              onSet({
+                ...adjust,
+                scaleY: Math.min(2.5, Math.max(0.4, pct / 100)),
+              });
+            }}
+          />
+        </label>
       </div>
       <button
         type="button"
@@ -157,6 +178,8 @@ export function LineTunePad({
   onSelectLine,
   onLineAdjust,
   onResetAll,
+  onSave,
+  saveStatus = null,
 }: Props) {
   const catalog = buildLowesLineCatalog(data);
   const lineId = selectedLineId ?? catalog[0]?.id ?? "";
@@ -189,7 +212,7 @@ export function LineTunePad({
         </p>
       ) : (
         <p className="line-tune-locked-note line-tune-locked-note--open">
-          Header through EXCLUDES unlocked — tune in the panel or Alt+click on the
+          Header through EXCLUDES unlocked — tune in the panel or drag on the
           receipt. Layout blocks above EXCLUDES still can’t drag.
         </p>
       )}
@@ -303,13 +326,36 @@ export function LineTunePad({
               )
             : null}
       <div className="line-tune-actions">
-        <button type="button" className="btn btn-ghost" onClick={onResetAll}>
+        {onSave ? (
+          <button
+            type="button"
+            className="btn primary"
+            onClick={onSave}
+            title="Save layout and line tune to this browser (Ctrl+S)"
+          >
+            Save progress
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={data.receiptStyle === "lubbock-live"}
+          title="Disabled on Lubbock live — use Download layout backup instead of wiping tune."
+          onClick={onResetAll}
+        >
           Reset unlocked line nudges
         </button>
       </div>
+      {saveStatus ? (
+        <p className="save-status ok" role="status">
+          {saveStatus}
+        </p>
+      ) : null}
       <p className="layout-pad-hint">
-        Alt+click text, $, or * on the receipt. Feedback lines have * L / Text / * R
-        tabs so the border stars move separately from the words.
+        Drag to move (X and Y). Shift+drag = horizontal stretch (Scale X).
+        Alt+drag = vertical stretch (Scale Y). Shift+Alt+drag = stretch both
+        axes. Ctrl+Shift+drag = uniform Scale %. Ctrl+click multi-select, then
+        drag the group with the same modifiers.
       </p>
     </div>
   );

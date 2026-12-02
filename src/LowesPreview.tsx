@@ -44,7 +44,6 @@ import {
   formatLowesTime,
   formatLowesTime12,
   LOWES_LUBBOCK_FEEDBACK_LINES,
-  LW_FEEDBACK_COLS,
   lwAsteriskBoxBlank,
   lwAsteriskRule,
   lowesDiscountEach,
@@ -57,8 +56,11 @@ import {
 } from "./lowes";
 import { lowesScanTokens } from "./scanCalibrate";
 import {
+  FOOT_FEEDBACK_RAIL_LEFT_ID,
+  FOOT_FEEDBACK_RAIL_RIGHT_ID,
   FOOT_FEEDBACK_RULE_BOTTOM_ID,
   FOOT_FEEDBACK_RULE_ID,
+  LW_LUBBOCK_FEEDBACK_RAIL_LINES,
   footFeedbackLineId,
   isLubbockLineAdjustLocked,
   lineIdForItem,
@@ -67,6 +69,10 @@ import {
 } from "./lineAdjust";
 import {
   feedbackFramedBody,
+  LW_LUBBOCK_FEEDBACK_FRAME_CH,
+  LW_LUBBOCK_FEEDBACK_RAIL_GAP_CH,
+  LW_LUBBOCK_FEEDBACK_RAIL_LINE_STEP_EM,
+  LW_LUBBOCK_FEEDBACK_RAIL_STAR_GAP_EM,
   lubbockFeedbackFramedLine,
 } from "./lowesLubbockFeedback";
 
@@ -75,7 +81,7 @@ type LinePickProps = {
   className?: string;
   "data-lw-line"?: string;
   "data-lw-part"?: LinePartId;
-  onClick?: (e: React.MouseEvent) => void;
+  onPointerDown?: (e: React.PointerEvent) => void;
 };
 
 type Props = {
@@ -86,7 +92,12 @@ type Props = {
   onMoveStart: (id: string) => void;
   onMove: (dx: number, dy: number) => void;
   onPose: (id: string, pose: LayoutPose) => void;
-  onLinePartSelect?: (lineId: string, part: LinePartId) => void;
+  selectedLineParts?: Array<{ lineId: string; part: LinePartId }>;
+  onLinePartPointerDown?: (
+    e: React.PointerEvent,
+    lineId: string,
+    part: LinePartId,
+  ) => void;
 };
 
 function money(n: number): string {
@@ -179,7 +190,7 @@ function LowesShareFeedback({
   ) => ReactNode;
 }) {
   const id = surveyId.trim();
-  const rule = lwAsteriskRule(LW_FEEDBACK_COLS);
+  const rule = lwAsteriskRule(LW_LUBBOCK_FEEDBACK_FRAME_CH);
   const headMeasureRef = useRef<HTMLDivElement>(null);
   const [tailWidthPx, setTailWidthPx] = useState<number | null>(null);
 
@@ -187,7 +198,7 @@ function LowesShareFeedback({
     if (row.kind === "blank") {
       return {
         srcIndex,
-        line: lwAsteriskBoxBlank(LW_FEEDBACK_COLS),
+        line: lwAsteriskBoxBlank(LW_LUBBOCK_FEEDBACK_FRAME_CH),
         tone: undefined as "strong" | "fine" | undefined,
       };
     }
@@ -214,7 +225,7 @@ function LowesShareFeedback({
     setTailWidthPx(w && w > 0 ? Math.round(w * 100) / 100 : null);
   }, [id, headLineKey]);
 
-  const framedRow = (lineId: string, className: string, framed: string) => {
+  const framedRuleRow = (lineId: string, className: string, framed: string) => {
     const body = feedbackFramedBody(framed);
     if (spanLine) {
       return (
@@ -226,6 +237,64 @@ function LowesShareFeedback({
       );
     }
     return <p className={className}>{framed}</p>;
+  };
+
+  const textOnlyRow = (
+    lineId: string,
+    className: string,
+    framed: string,
+    blank = false,
+  ) => {
+    if (blank) {
+      return (
+        <p
+          className={`${className} lw-feedback-edge lw-feedback-edge--text-only lw-feedback-blank`}
+          aria-hidden
+        >
+          {"\u00a0"}
+        </p>
+      );
+    }
+    const text = feedbackFramedBody(framed).trim();
+    if (spanLine) {
+      return (
+        <p
+          className={`${className} lw-feedback-edge lw-feedback-edge--text-only`}
+        >
+          {spanLine(lineId, "label", "lw-feedback-body", text)}
+        </p>
+      );
+    }
+    return (
+      <p className={`${className} lw-feedback-edge lw-feedback-edge--text-only`}>
+        {text}
+      </p>
+    );
+  };
+
+  const railColumn = (lineId: string, side: "l" | "r") => {
+    const stars = Array.from({ length: LW_LUBBOCK_FEEDBACK_RAIL_LINES }, () => "*");
+    const cls = `lw-feedback-rail lw-feedback-rail--${side}`;
+    if (spanLine) {
+      return (
+        <div className={cls} aria-hidden>
+          {stars.map((star, i) => (
+            <p key={i} className="lw-feedback-rail-line">
+              {spanLine(lineId, "label", "lw-feedback-rail-star", star)}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className={cls} aria-hidden>
+        {stars.map((star, i) => (
+          <p key={i} className="lw-feedback-rail-line">
+            {star}
+          </p>
+        ))}
+      </div>
+    );
   };
 
   const rowEl = (
@@ -247,16 +316,27 @@ function LowesShareFeedback({
         : "";
     const className = `lw-feedback-edge${cls ? ` ${cls}` : ""}${extra}`;
     const lineId = footFeedbackLineId(row.srcIndex);
+    const isBlank = row.line.startsWith("*") && row.line.endsWith("*") && !row.line.slice(1, -1).trim();
     return (
       <span key={`${row.srcIndex}-${row.line}`}>
-        {framedRow(lineId, className, row.line)}
+        {textOnlyRow(lineId, className, row.line, isBlank)}
       </span>
     );
   };
 
   return (
-    <div className="lw-feedback lw-feedback--boxed">
-      {framedRow(
+    <div
+      className="lw-feedback lw-feedback--boxed lw-feedback--side-rails"
+      style={
+        {
+          ["--lw-feedback-ch" as string]: String(LW_LUBBOCK_FEEDBACK_FRAME_CH),
+          ["--lw-feedback-rail-gap" as string]: `${LW_LUBBOCK_FEEDBACK_RAIL_GAP_CH}ch`,
+          ["--lw-feedback-rail-step" as string]: `${LW_LUBBOCK_FEEDBACK_RAIL_LINE_STEP_EM}em`,
+          ["--lw-feedback-rail-star-gap" as string]: `${LW_LUBBOCK_FEEDBACK_RAIL_STAR_GAP_EM}em`,
+        } as CSSProperties
+      }
+    >
+      {framedRuleRow(
         FOOT_FEEDBACK_RULE_ID,
         "lw-feedback-edge lw-feedback-rule lw-feedback-rule--top",
         rule,
@@ -265,16 +345,22 @@ function LowesShareFeedback({
         {headRows.map((row, i) => rowEl(row, i, false))}
       </div>
       <div
-        className="lw-feedback-tail"
+        className="lw-feedback-body-grid"
         style={
           tailWidthPx != null
             ? ({ ["--lw-feedback-tail-w" as string]: `${tailWidthPx}px` } as CSSProperties)
             : undefined
         }
       >
-        {tailRows.map((row, i) => rowEl(row, i, true))}
+        {railColumn(FOOT_FEEDBACK_RAIL_LEFT_ID, "l")}
+        <div
+          className="lw-feedback-tail"
+        >
+          {tailRows.map((row, i) => rowEl(row, i, true))}
+        </div>
+        {railColumn(FOOT_FEEDBACK_RAIL_RIGHT_ID, "r")}
       </div>
-      {framedRow(
+      {framedRuleRow(
         FOOT_FEEDBACK_RULE_BOTTOM_ID,
         "lw-feedback-edge lw-feedback-rule lw-feedback-rule--end",
         rule,
@@ -358,7 +444,7 @@ function ItemLines({
           style={labelPick.style}
           data-lw-line={labelPick["data-lw-line"]}
           data-lw-part={labelPick["data-lw-part"]}
-          onClick={labelPick.onClick}
+          onPointerDown={labelPick.onPointerDown}
         >
           {`${item.itemNumber.trim()} ${item.description.trim()}`.trim()}
         </span>
@@ -367,7 +453,7 @@ function ItemLines({
           style={amtPick.style}
           data-lw-line={amtPick["data-lw-line"]}
           data-lw-part={amtPick["data-lw-part"]}
-          onClick={amtPick.onClick}
+          onPointerDown={amtPick.onPointerDown}
         >
           {dollars(lowesLineTotal(item), scanLayout)}
         </span>
@@ -412,7 +498,8 @@ export function LowesPreview({
   onMoveStart,
   onMove,
   onPose,
-  onLinePartSelect,
+  selectedLineParts,
+  onLinePartPointerDown,
 }: Props) {
   const scanLayout = data.scanLayout !== false;
   const lubbockLiveScan =
@@ -421,23 +508,29 @@ export function LowesPreview({
     (lineId: string, part: LinePartId): LinePickProps => {
       if (!lubbockLiveScan || isLubbockLineAdjustLocked(lineId)) return {};
       const style = linePartStyle(data.lineAdjust, lineId, part);
-      if (!onLinePartSelect) {
+      if (!onLinePartPointerDown) {
         return style ? { style, className: "lw-tunable" } : {};
       }
+      const selected = selectedLineParts?.some(
+        (p) => p.lineId === lineId && p.part === part,
+      );
+      const primary =
+        selectedLineParts?.length &&
+        selectedLineParts[selectedLineParts.length - 1].lineId === lineId &&
+        selectedLineParts[selectedLineParts.length - 1].part === part;
       return {
         style,
-        className: "lw-tunable",
+        className: `lw-tunable${selected ? " lw-tune-selected" : ""}${primary ? " lw-tune-primary" : ""}`,
         "data-lw-line": lineId,
         "data-lw-part": part,
-        onClick: (e) => {
-          if (e.altKey) {
-            e.stopPropagation();
-            onLinePartSelect(lineId, part);
-          }
+        onPointerDown: (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          onLinePartPointerDown(e, lineId, part);
         },
       };
     },
-    [data.lineAdjust, lubbockLiveScan, onLinePartSelect],
+    [data.lineAdjust, lubbockLiveScan, onLinePartPointerDown, selectedLineParts],
   );
   const spanLine = (lineId: string, part: LinePartId, className: string, child: ReactNode) => {
     const pick = linePart(lineId, part);
@@ -447,7 +540,7 @@ export function LowesPreview({
         style={pick.style}
         data-lw-line={pick["data-lw-line"]}
         data-lw-part={pick["data-lw-part"]}
-        onClick={pick.onClick}
+        onPointerDown={pick.onPointerDown}
       >
         {child}
       </span>
@@ -461,7 +554,7 @@ export function LowesPreview({
         style={pick.style}
         data-lw-line={pick["data-lw-line"]}
         data-lw-part={pick["data-lw-part"]}
-        onClick={pick.onClick}
+        onPointerDown={pick.onPointerDown}
       >
         {child}
       </p>
@@ -494,7 +587,7 @@ export function LowesPreview({
         style={pick.style}
         data-lw-line={pick["data-lw-line"]}
         data-lw-part={pick["data-lw-part"]}
-        onClick={pick.onClick}
+        onPointerDown={pick.onPointerDown}
       >
         {child}
       </div>

@@ -1,0 +1,529 @@
+{
+  "version": 4,
+  "capturedAt": "2026-12-02T03:01:06.384Z",
+  "source": "000472.log",
+  "lowes": {
+    "receiptStyle": "lubbock-live",
+    "storeName": "LOWE'S HOME CENTERS, LLC",
+    "address1": "5022 WEST LOOP 289",
+    "address2": "LUBBOCK, TX 79424",
+    "phone": "8067913000",
+    "saleHeading": "- SALE -",
+    "salesNumber": "S0271SIR 5289653",
+    "transactionNumber": "758140721",
+    "date": "2026-11-30",
+    "time": "15:57:35",
+    "items": [
+      {
+        "id": "4096042f-2944-4429-8bb5-8beea6bf9515",
+        "itemNumber": "668989",
+        "description": "GATORADE COOL BLUE RASPB",
+        "qty": 1,
+        "price": 2.28,
+        "discountEach": 0,
+        "detail": ""
+      },
+      {
+        "id": "1dff4b65-999f-41f9-a9f8-2c2046b9710c",
+        "itemNumber": "121389",
+        "description": "MT DEW 20-FL OZ PL SGL",
+        "qty": 1,
+        "price": 2.58,
+        "discountEach": 0,
+        "detail": ""
+      }
+    ],
+    "taxRate": 8.23045267489691,
+    "invoiceNumber": "71012",
+    "tender": "CASH",
+    "cardLast4": "",
+    "authCode": "",
+    "giftBegin": 0,
+    "chipRefId": "",
+    "entryMode": "SWIPED",
+    "customerCode": "",
+    "tur": "",
+    "tsi": "",
+    "aid": "",
+    "apl": "",
+    "cashTendered": 10,
+    "changeDue": 4.74,
+    "salesCompact": true,
+    "surveyId": "710123 027173 345371.",
+    "storeNumber": "0271",
+    "terminalNumber": "43",
+    "storeManager": "",
+    "showAddress": true,
+    "showSalesBlock": true,
+    "showTax": true,
+    "showInvoice": true,
+    "showPayments": true,
+    "showItemsPurchased": true,
+    "showReturnPolicy": true,
+    "showStoreManager": false,
+    "showPricePromise": false,
+    "showBarcode": true,
+    "showMyLowesQr": true,
+    "myLowesQrUrl": "https://www.lowes.com/mylowesrewards",
+    "myLowesRewardsCaption": "LEARN MORE AT LOWES.COM/MYLOWESREWARDS",
+    "showShareFeedback": true,
+    "scanLayout": true,
+    "fontSize": 11.5,
+    "layout": {
+      "lwFeedback": {
+        "x": -4,
+        "y": 25,
+        "scale": 1
+      },
+      "lwStampFooter": {
+        "x": -8,
+        "y": 60,
+        "scale": 1
+      }
+    },
+    "lineAdjust": {
+      "count:items": {
+        "label": {
+          "x": 17,
+          "y": -2,
+          "scale": 0.86,
+          "scaleX": 2.27,
+          "scaleY": 0.92
+        },
+        "amt": {
+          "x": 0.0990000000000002,
+          "y": -2,
+          "scale": 1.07,
+          "scaleX": 1.17,
+          "scaleY": 0.94
+        }
+      },
+      "foot:feedback:rail-left": {
+        "label": {
+          "x": -2.751,
+          "y": -58,
+          "scale": 0.99,
+          "scaleX": 0.96,
+          "scaleY": 0.95
+        }
+      },
+      "foot:feedback:rail-right": {
+        "label": {
+          "x": 2.178,
+          "y": -57,
+          "scale": 1,
+          "scaleX": 0.88,
+          "scaleY": 1.14
+        }
+      },
+      "foot:feedback:rule": {
+        "label": {
+          "x": -0.198,
+          "y": -12,
+          "scale": 1,
+          "scaleX": 1.24,
+          "scaleY": 0.87
+        },
+        "starL": {
+          "x": -2.574,
+          "y": -12,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "starR": {
+          "x": 2.029,
+          "y": -11,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:0": {
+        "label": {
+          "x": -0.346,
+          "y": -13,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1.03
+        }
+      },
+      "foot:feedback:1": {
+        "label": {
+          "x": -0.099,
+          "y": -10,
+          "scale": 1.05,
+          "scaleX": 0.94,
+          "scaleY": 0.91
+        }
+      },
+      "line:store": {
+        "label": {
+          "x": -1,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1.02,
+          "scaleY": 0.88
+        }
+      },
+      "foot:feedback:2": {
+        "label": {
+          "x": -0.891,
+          "y": -79,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:3": {
+        "label": {
+          "x": -1.188,
+          "y": -76,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:4": {
+        "label": {
+          "x": -0.396,
+          "y": -73,
+          "scale": 1,
+          "scaleX": 1.08,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:6": {
+        "label": {
+          "x": -0.049,
+          "y": -68,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:7": {
+        "label": {
+          "x": -0.742,
+          "y": -64,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:9": {
+        "label": {
+          "x": 0.693,
+          "y": -75,
+          "scale": 1,
+          "scaleX": 1.18,
+          "scaleY": 0.89
+        }
+      },
+      "foot:feedback:10": {
+        "label": {
+          "x": -0.347,
+          "y": -56,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 0.93
+        }
+      },
+      "foot:feedback:11": {
+        "label": {
+          "x": -3.91,
+          "y": -57,
+          "scale": 1,
+          "scaleX": 0.98,
+          "scaleY": 1
+        }
+      },
+      "foot:feedback:12": {
+        "label": {
+          "x": -3.217,
+          "y": -57,
+          "scale": 1,
+          "scaleX": 1.01,
+          "scaleY": 1
+        }
+      },
+      "foot:stamp-footer": {
+        "label": {
+          "x": 3.9689999999999994,
+          "y": -108,
+          "scale": 1.01,
+          "scaleX": 1.1,
+          "scaleY": 0.83
+        }
+      },
+      "foot:feedback:rule-bottom": {
+        "label": {
+          "x": -0.544,
+          "y": -52,
+          "scale": 1,
+          "scaleX": 1.25,
+          "scaleY": 1
+        },
+        "starL": {
+          "x": -2.722,
+          "y": -52,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "starR": {
+          "x": 1.782,
+          "y": -52,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:rewards:1": {
+        "label": {
+          "x": -1.138,
+          "y": 18,
+          "scale": 1,
+          "scaleX": 1.06,
+          "scaleY": 0.94
+        }
+      },
+      "foot:rewards:0": {
+        "label": {
+          "x": -0.891,
+          "y": 17,
+          "scale": 1,
+          "scaleX": 1.02,
+          "scaleY": 1
+        }
+      },
+      "foot:return:3": {
+        "label": {
+          "x": -1,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:return:2": {
+        "label": {
+          "x": 0,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "foot:return:1": {
+        "label": {
+          "x": -1,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 0.99,
+          "scaleY": 1
+        }
+      },
+      "foot:return:0": {
+        "label": {
+          "x": -1,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 0.99,
+          "scaleY": 1
+        }
+      },
+      "foot:thanks": {
+        "label": {
+          "x": -1,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 0.99,
+          "scaleY": 1
+        }
+      },
+      "foot:barcode": {
+        "label": {
+          "x": 0,
+          "y": -6,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "line:exclude": {
+        "label": {
+          "x": 9,
+          "y": 0,
+          "scale": 1.05,
+          "scaleX": 1.2,
+          "scaleY": 1
+        }
+      },
+      "tot:subtotal": {
+        "label": {
+          "x": -9.949,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.2270000000000003,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "tot:change": {
+        "label": {
+          "x": -10.949,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.227,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "tot:cash": {
+        "label": {
+          "x": -10.949,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.227,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "tot:total": {
+        "label": {
+          "x": -10.9,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.227,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "tot:tax": {
+        "label": {
+          "x": -9.949,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.178,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "tot:invoice": {
+        "label": {
+          "x": -9.949,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "amt": {
+          "x": -2.227,
+          "y": 3,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "item:4096042f-2944-4429-8bb5-8beea6bf9515": {
+        "label": {
+          "x": 3,
+          "y": 5,
+          "scale": 0.95,
+          "scaleX": 1.04,
+          "scaleY": 0.82
+        },
+        "amt": {
+          "x": -3,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "item:1dff4b65-999f-41f9-a9f8-2c2046b9710c": {
+        "label": {
+          "x": 3,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 0.99,
+          "scaleY": 0.7
+        },
+        "amt": {
+          "x": -3,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      },
+      "line:stamp": {
+        "label": {
+          "x": 2.01,
+          "y": 5,
+          "scale": 1,
+          "scaleX": 1.06,
+          "scaleY": 0.77
+        }
+      },
+      "line:sales": {
+        "label": {
+          "x": 0,
+          "y": 4,
+          "scale": 1,
+          "scaleX": 1.02,
+          "scaleY": 1
+        }
+      },
+      "line:sale-heading": {
+        "label": {
+          "x": -0.346,
+          "y": 6,
+          "scale": 1.19,
+          "scaleX": 1.35,
+          "scaleY": 0.7
+        }
+      },
+      "line:address": {
+        "label": {
+          "x": -0.594,
+          "y": 6,
+          "scale": 0.99,
+          "scaleX": 1.03,
+          "scaleY": 1
+        }
+      }
+    }
+  }
+}

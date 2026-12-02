@@ -5,6 +5,7 @@ import {
   sanitizeLubbockLineAdjust,
   type LineAdjustMap,
 } from "./lineAdjust";
+import { applyLubbockLiveBakedDefaults } from "./lubbockLiveBaked";
 import {
   DEFAULT_LAYOUT,
   sanitizeLubbockLiveLayout,
@@ -361,7 +362,7 @@ export function emptyLowesItem(): LowesItem {
 
 /** Lubbock #0271 — your 2026-11-30 live scan. */
 export function sampleLowesLubbockLive(): LowesData {
-  return {
+  return applyLubbockLiveBakedDefaults({
     receiptStyle: "lubbock-live",
     storeName: "LOWE'S HOME CENTERS, LLC",
     address1: "5022 WEST LOOP 289",
@@ -430,7 +431,7 @@ export function sampleLowesLubbockLive(): LowesData {
     fontSize: 11.5,
     layout: { ...DEFAULT_LAYOUT },
     lineAdjust: defaultLowesLineAdjust("lubbock-live"),
-  };
+  });
 }
 
 /** Murray KY #0722 — Kentucky PSC exhibit (`scans/lowe-s-home-centers/scan.png`). */
@@ -582,7 +583,7 @@ function mergeStoredLowes(
     layout = sanitizeLubbockLiveLayout(layout);
   }
 
-  return {
+  const merged: LowesData = {
     ...base,
     ...parsed,
     receiptStyle: style,
@@ -631,13 +632,22 @@ function mergeStoredLowes(
       Math.min(14, Number(parsed.fontSize) || base.fontSize),
     ),
     layout,
-    lineAdjust: mergeLineAdjustPreservingLocked(
-      style,
-      parsed.lineAdjust && typeof parsed.lineAdjust === "object"
-        ? parsed.lineAdjust
-        : undefined,
-    ),
+    lineAdjust:
+      style === "lubbock-live"
+        ? sanitizeLubbockLineAdjust({
+            ...defaultLowesLineAdjust(style),
+            ...(parsed.lineAdjust && typeof parsed.lineAdjust === "object"
+              ? parsed.lineAdjust
+              : {}),
+          })
+        : mergeLineAdjustPreservingLocked(
+            style,
+            parsed.lineAdjust && typeof parsed.lineAdjust === "object"
+              ? parsed.lineAdjust
+              : undefined,
+          ),
   };
+  return merged;
 }
 
 export function loadLowesForStyle(style: LowesReceiptStyle): LowesData {
@@ -661,11 +671,10 @@ export function switchLowesStyle(
 
 export function clearLowesLayout(data: LowesData): LowesData {
   if (data.receiptStyle === "lubbock-live") {
-    const lineAdjust = clearUnlockedLineAdjust(data.lineAdjust);
     return {
       ...data,
       layout: sanitizeLubbockLiveLayout({ ...DEFAULT_LAYOUT }),
-      lineAdjust,
+      lineAdjust: data.lineAdjust,
     };
   }
   return {

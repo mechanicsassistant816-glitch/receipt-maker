@@ -209,10 +209,18 @@ body {
   cursor: not-allowed;
 }
 
-.printer-status {
+.printer-status,
+.save-status {
   margin: 10px 0 0;
   font-size: 12px;
   line-height: 1.4;
+}
+
+.line-tune-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .printer-status.ok {
@@ -1930,7 +1938,46 @@ body {
 }
 
 .receipt.lw-receipt--lubbock-live .lw-tunable {
-  cursor: crosshair;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.receipt.lw-receipt--lubbock-live span.lw-tunable,
+.receipt.lw-receipt--lubbock-live .lw-tunable.lw-feedback-body,
+.receipt.lw-receipt--lubbock-live .lw-tunable.lw-feedback-star,
+.receipt.lw-receipt--lubbock-live .lw-tunable.lw-feedback-rail-star {
+  display: inline-block;
+}
+
+.receipt.lw-receipt--lubbock-live .lw-tunable:active {
+  cursor: grabbing;
+}
+
+.receipt.lw-receipt--lubbock-live.lw-receipt--scan.drag-scale-x .lw-tunable {
+  cursor: ew-resize;
+}
+
+.receipt.lw-receipt--lubbock-live.lw-receipt--scan.drag-scale-y .lw-tunable {
+  cursor: ns-resize;
+}
+
+.receipt.lw-receipt--lubbock-live.lw-receipt--scan.drag-scale-uniform .lw-tunable {
+  cursor: zoom-in;
+}
+
+.receipt.lw-receipt--lubbock-live.lw-receipt--scan.drag-scale-xy .lw-tunable {
+  cursor: nwse-resize;
+}
+
+.receipt.lw-receipt--lubbock-live .lw-tunable.lw-tune-selected {
+  outline: 1px solid #2d6cdf;
+  outline-offset: 1px;
+}
+
+.receipt.lw-receipt--lubbock-live .lw-tunable.lw-tune-primary {
+  outline: 2px solid #2d6cdf;
+  outline-offset: 1px;
 }
 
 .receipt.lw-receipt--lubbock-live.lw-receipt--scan .moveable.is-sized:not([data-layout-id="lwBarcode"]) {
@@ -2074,6 +2121,7 @@ body {
   flex-direction: row;
   align-items: baseline;
   justify-content: flex-start;
+  gap: 0 var(--lw-feedback-rail-gap, 1.25ch);
   white-space: pre;
 }
 
@@ -2149,6 +2197,62 @@ body {
 
 .lw-feedback-rule--end {
   margin-top: 2px;
+}
+
+.lw-feedback--side-rails .lw-feedback-body-grid {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 1fr) 1ch;
+  column-gap: var(--lw-feedback-rail-gap, 1.25ch);
+  align-items: end;
+  width: calc(var(--lw-feedback-ch) * 1ch);
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lw-feedback-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--lw-feedback-rail-star-gap, 0);
+  box-sizing: border-box;
+  height: calc(
+    var(--lw-feedback-rail-lines, 13) * var(--lw-feedback-rail-step, 1.12em) +
+      (var(--lw-feedback-rail-lines, 13) - 1) *
+      var(--lw-feedback-rail-star-gap, 0em)
+  );
+  line-height: var(--lw-feedback-rail-step, 1.12em);
+}
+
+.lw-feedback-rail-line {
+  margin: 0;
+  padding: 0;
+  line-height: var(--lw-feedback-rail-step, 1.12em);
+  text-align: center;
+  white-space: pre;
+}
+
+.lw-feedback--side-rails .lw-feedback-tail {
+  min-width: 0;
+}
+
+.lw-feedback--boxed .lw-feedback-edge--text-only {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.lw-feedback--boxed .lw-feedback-edge--text-only .lw-feedback-body {
+  text-align: center;
+}
+
+.lw-feedback-blank {
+  min-height: 1.12em;
+}
+
+.lw-feedback--side-rails {
+  --lw-feedback-rail-lines: 13;
 }
 
 .lw-header-band {

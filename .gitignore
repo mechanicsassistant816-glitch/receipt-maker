@@ -2,6 +2,7 @@
 .cursor/
 node_modules/
 dist/
+dist/.git/
 release/
 .DS_Store
 qa-out.txt

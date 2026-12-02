@@ -1,4 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { getFontEmbedCSS, toPng } from "html-to-image";
 import { ChickenExpressEditor } from "./ChickenExpressEditor";
 import { ChickenExpressPreview } from "./ChickenExpressPreview";
@@ -8,6 +13,10 @@ import { LineTunePad } from "./LineTunePad";
 import {
   clearUnlockedLineAdjust,
   defaultLowesLineAdjust,
+  getLinePartAdjust,
+  isLubbockLineAdjustLocked,
+  linePickKey,
+  setLinePartAdjust,
   type LinePartId,
 } from "./lineAdjust";
 import { HomeDepotEditor } from "./HomeDepotEditor";
@@ -259,13 +268,34 @@ export function App() {
   const [lowes, setLowes] = useState<LowesData>(() => loadLowes());
   const [homeDepot, setHomeDepot] = useState<HomeDepotData>(() => loadHomeDepot());
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [lineTuneSelection, setLineTuneSelection] = useState<{
-    lineId: string;
-    part: LinePartId;
+  const [lineTuneSelection, setLineTuneSelection] = useState<
+    Array<{ lineId: string; part: LinePartId }>
+  >([]);
+  const lineTuneSelectionRef = useRef(lineTuneSelection);
+  lineTuneSelectionRef.current = lineTuneSelection;
+  type LinePartDragMode =
+    | "move"
+    | "scale"
+    | "scaleX"
+    | "scaleY"
+    | "scaleXY";
+
+  const lineDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origins: Record<string, ReturnType<typeof getLinePartAdjust>>;
+    chPx: number;
+    mode: LinePartDragMode;
   } | null>(null);
+  const linePartDragByRef = useRef<
+    (dxPx: number, dyPx: number) => void
+  >(() => {});
   const [printBusy, setPrintBusy] = useState(false);
   const [printerConnected, setPrinterConnected] = useState(false);
   const [printerStatus, setPrinterStatus] = useState("Looking for iPRT…");
+  const [lowesSaveStatus, setLowesSaveStatus] = useState<string | null>(null);
+  const lowesSaveStatusTimerRef = useRef<number | null>(null);
   const [overlay, setOverlay] = useState<OverlayState>(() => {
     const initialTemplate = loadTemplate();
     if (initialTemplate === "home-depot") {
@@ -280,7 +310,6 @@ export function App() {
   const previewScrollRef = useRef<HTMLDivElement>(null);
   const allowSaveRef = useRef(false);
   const chickenSaveRef = useRef(false);
-  const lowesSaveRef = useRef(false);
   const homeDepotSaveRef = useRef(false);
   const overlayImgRef = useRef<HTMLImageElement>(null);
   const overlayDragRef = useRef<{
@@ -357,6 +386,7 @@ export function App() {
   }
 
   function selectBlock(id: string, additive: boolean) {
+    clearLineTuneSelection();
     const prev = selectedRef.current;
     let next: string[];
     if (additive) {
@@ -373,6 +403,255 @@ export function App() {
   function clearSelection() {
     selectedRef.current = [];
     setSelectedIds([]);
+  }
+
+  function clearLineTuneSelection() {
+    setLineTuneSelection([]);
+  }
+
+  function saveLowesProgress() {
+    const style = lowesRef.current.receiptStyle;
+    saveLowes(lowesRef.current);
+    localStorage.setItem(
+      overlayStorageKey("lowes", "retail", style),
+      JSON.stringify(overlayRef.current),
+    );
+    localStorage.setItem(TEMPLATE_KEY, "lowes");
+    const stamp = new Date().toLocaleString(undefined, {
+      dateStyle: "short",
+      timeStyle: "medium",
+    });
+    setLowesSaveStatus(
+      `Saved layout, line tune, and overlay in this browser (${stamp}).`,
+    );
+    if (lowesSaveStatusTimerRef.current !== null) {
+      window.clearTimeout(lowesSaveStatusTimerRef.current);
+    }
+    lowesSaveStatusTimerRef.current = window.setTimeout(
+      () => setLowesSaveStatus(null),
+      12_000,
+    );
+  }
+
+  useEffect(() => {
+    return () => {
+      if (lowesSaveStatusTimerRef.current !== null) {
+        window.clearTimeout(lowesSaveStatusTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (template !== "lowes") return;
+      if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== "s") return;
+      if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+      ev.preventDefault();
+      saveLowesProgress();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [template]);
+
+  function nextLinePartSelection(
+    prev: Array<{ lineId: string; part: LinePartId }>,
+    lineId: string,
+    part: LinePartId,
+    additive: boolean,
+  ): Array<{ lineId: string; part: LinePartId }> {
+    const hit = prev.findIndex((p) => p.lineId === lineId && p.part === part);
+    if (additive) {
+      if (hit >= 0) return prev.filter((_, i) => i !== hit);
+      return [...prev, { lineId, part }];
+    }
+    if (hit >= 0) return prev;
+    return [{ lineId, part }];
+  }
+
+  function selectLinePart(
+    lineId: string,
+    part: LinePartId,
+    additive: boolean,
+  ): Array<{ lineId: string; part: LinePartId }> | undefined {
+    if (isLubbockLineAdjustLocked(lineId)) return undefined;
+    clearSelection();
+    const next = nextLinePartSelection(
+      lineTuneSelectionRef.current,
+      lineId,
+      part,
+      additive,
+    );
+    lineTuneSelectionRef.current = next;
+    setLineTuneSelection(next);
+    return next;
+  }
+
+  function measureLineChPx(): number {
+    const paper = paperRef.current;
+    if (!paper) return 8;
+    const receipt =
+      paper.querySelector<HTMLElement>(".receipt.lw-receipt") ?? paper;
+    const cs = getComputedStyle(receipt);
+    const probe = document.createElement("span");
+    probe.textContent = "0";
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;white-space:pre;";
+    probe.style.font = cs.font;
+    probe.style.letterSpacing = cs.letterSpacing;
+    paper.appendChild(probe);
+    const w = probe.getBoundingClientRect().width;
+    paper.removeChild(probe);
+    return w > 0 ? w : 8;
+  }
+
+  function linePartDragModeFromEvent(e: {
+    shiftKey: boolean;
+    altKey: boolean;
+    ctrlKey: boolean;
+    metaKey: boolean;
+  }): LinePartDragMode {
+    if (e.shiftKey && e.altKey) return "scaleXY";
+    if (e.shiftKey && (e.ctrlKey || e.metaKey)) return "scale";
+    if (e.shiftKey) return "scaleX";
+    if (e.altKey) return "scaleY";
+    return "move";
+  }
+
+  function clampLineScale(v: number): number {
+    return Math.min(2.5, Math.max(0.4, Math.round(v * 100) / 100));
+  }
+
+  const LINE_DRAG_VISUAL: Record<LinePartDragMode, string | null> = {
+    move: null,
+    scaleX: "drag-scale-x",
+    scaleY: "drag-scale-y",
+    scale: "drag-scale-uniform",
+    scaleXY: "drag-scale-xy",
+  };
+
+  function setLineDragVisual(mode: LinePartDragMode | null) {
+    const paper = paperRef.current;
+    if (!paper) return;
+    const receipt = paper.querySelector<HTMLElement>(".receipt.lw-receipt");
+    if (!receipt) return;
+    receipt.classList.remove(
+      "drag-scale-x",
+      "drag-scale-y",
+      "drag-scale-uniform",
+      "drag-scale-xy",
+    );
+    if (mode) {
+      const cls = LINE_DRAG_VISUAL[mode];
+      if (cls) receipt.classList.add(cls);
+    }
+  }
+
+  function beginLinePartDrag(
+    picks: Array<{ lineId: string; part: LinePartId }>,
+    pointerId: number,
+    clientX: number,
+    clientY: number,
+    mode: LinePartDragMode,
+  ) {
+    if (picks.length === 0) return;
+    const map = lowesRef.current.lineAdjust ?? defaultLowesLineAdjust("lubbock-live");
+    const origins: Record<string, ReturnType<typeof getLinePartAdjust>> = {};
+    for (const pick of picks) {
+      origins[linePickKey(pick.lineId, pick.part)] = getLinePartAdjust(
+        map,
+        pick.lineId,
+        pick.part,
+      );
+    }
+    lineDragRef.current = {
+      pointerId,
+      startX: clientX,
+      startY: clientY,
+      origins,
+      chPx: measureLineChPx(),
+      mode,
+    };
+  }
+
+  function linePartDragBy(dxPx: number, dyPx: number) {
+    const drag = lineDragRef.current;
+    if (!drag) return;
+    const dxCh = dxPx / drag.chPx;
+    const scaleUniformDelta = -dyPx / 320;
+    const scaleXDelta = dxPx / 320;
+    const scaleYDelta = -dyPx / 320;
+    setLowes((current) => {
+      let map = current.lineAdjust ?? defaultLowesLineAdjust("lubbock-live");
+      for (const [key, origin] of Object.entries(drag.origins)) {
+        const sep = key.indexOf("::");
+        const lineId = key.slice(0, sep);
+        const part = key.slice(sep + 2) as LinePartId;
+        if (isLubbockLineAdjustLocked(lineId)) continue;
+        let next = { ...origin };
+        switch (drag.mode) {
+          case "scaleX":
+            next.scaleX = clampLineScale(origin.scaleX + scaleXDelta);
+            break;
+          case "scaleY":
+            next.scaleY = clampLineScale(origin.scaleY + scaleYDelta);
+            break;
+          case "scale":
+            next.scale = clampLineScale(origin.scale + scaleUniformDelta);
+            break;
+          case "scaleXY":
+            next.scaleX = clampLineScale(origin.scaleX + scaleXDelta);
+            next.scaleY = clampLineScale(origin.scaleY + scaleYDelta);
+            break;
+          default:
+            next.x = Math.round((origin.x + dxCh) * 1000) / 1000;
+            next.y = Math.round(origin.y + dyPx);
+            break;
+        }
+        map = setLinePartAdjust(map, lineId, part, next);
+      }
+      return { ...current, lineAdjust: map };
+    });
+  }
+  linePartDragByRef.current = linePartDragBy;
+
+  function onLinePartPointerDown(
+    e: ReactPointerEvent,
+    lineId: string,
+    part: LinePartId,
+  ) {
+    if (isLubbockLineAdjustLocked(lineId)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const additive = e.ctrlKey || e.metaKey;
+    const picks = selectLinePart(lineId, part, additive);
+    if (!picks || additive) return;
+    const dragMode = linePartDragModeFromEvent(e);
+    beginLinePartDrag(picks, e.pointerId, e.clientX, e.clientY, dragMode);
+    setLineDragVisual(dragMode);
+    const pid = e.pointerId;
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return;
+      ev.preventDefault();
+      const drag = lineDragRef.current;
+      if (!drag || drag.pointerId !== pid) return;
+      linePartDragByRef.current(
+        ev.clientX - drag.startX,
+        ev.clientY - drag.startY,
+      );
+    };
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return;
+      document.removeEventListener("pointermove", onMove, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
+      lineDragRef.current = null;
+      setLineDragVisual(null);
+    };
+    document.addEventListener("pointermove", onMove, { capture: true });
+    document.addEventListener("pointerup", onUp, { capture: true });
+    document.addEventListener("pointercancel", onUp, { capture: true });
   }
 
   function moveStart(id: string) {
@@ -537,14 +816,11 @@ export function App() {
   }
 
   useEffect(() => {
-    const pick = lineTuneSelection;
+    const pick = lineTuneSelection[lineTuneSelection.length - 1];
     if (!pick || template !== "lowes" || lowes.receiptStyle !== "lubbock-live") {
       return;
     }
-    const partSel =
-      pick.part === "amt" || pick.part === "starL" || pick.part === "starR"
-        ? `[data-lw-line="${CSS.escape(pick.lineId)}"][data-lw-part="${CSS.escape(pick.part)}"]`
-        : `[data-lw-line="${CSS.escape(pick.lineId)}"]`;
+    const partSel = `[data-lw-line="${CSS.escape(pick.lineId)}"][data-lw-part="${CSS.escape(pick.part)}"]`;
     scrollPreviewToTarget(partSel);
   }, [lineTuneSelection, template, lowes.receiptStyle]);
 
@@ -572,11 +848,14 @@ export function App() {
   }, [chicken]);
 
   useEffect(() => {
-    if (!lowesSaveRef.current) {
-      lowesSaveRef.current = true;
-      return;
-    }
     saveLowes(lowes);
+  }, [lowes]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (
+      window as unknown as { __exportLowesForBake?: () => string }
+    ).__exportLowesForBake = () => JSON.stringify(lowes);
   }, [lowes]);
 
   useEffect(() => {
@@ -649,7 +928,7 @@ export function App() {
     setOverlay((current) => ({ ...current, ...patch }));
   }
 
-  function onOverlayPointerDown(event: PointerEvent<HTMLImageElement>) {
+  function onOverlayPointerDown(event: ReactPointerEvent<HTMLImageElement>) {
     if (!overlayRef.current.dragScan) return;
     if (event.button !== 0) return;
     event.preventDefault();
@@ -664,7 +943,7 @@ export function App() {
     };
   }
 
-  function onOverlayPointerMove(event: PointerEvent<HTMLImageElement>) {
+  function onOverlayPointerMove(event: ReactPointerEvent<HTMLImageElement>) {
     const drag = overlayDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     patchOverlay({
@@ -673,7 +952,7 @@ export function App() {
     });
   }
 
-  function onOverlayPointerUp(event: PointerEvent<HTMLImageElement>) {
+  function onOverlayPointerUp(event: ReactPointerEvent<HTMLImageElement>) {
     if (overlayDragRef.current?.pointerId === event.pointerId) {
       overlayDragRef.current = null;
     }
@@ -978,6 +1257,8 @@ export function App() {
         <LowesEditor
           data={lowes}
           onChange={setLowes}
+          onSave={saveLowesProgress}
+          saveStatus={lowesSaveStatus}
           onStyleChange={(style) => {
             setSelectedIds([]);
             setLowes(switchLowesStyle(lowes, style));
@@ -1268,9 +1549,8 @@ export function App() {
                     onMoveStart={moveStart}
                     onMove={moveBy}
                     onPose={updatePose}
-                    onLinePartSelect={(lineId, part) =>
-                      setLineTuneSelection({ lineId, part })
-                    }
+                    selectedLineParts={lineTuneSelection}
+                    onLinePartPointerDown={onLinePartPointerDown}
                   />
                 ) : (
                   <HomeDepotPreview
@@ -1356,11 +1636,17 @@ export function App() {
                     lowes.lineAdjust ??
                     defaultLowesLineAdjust("lubbock-live")
                   }
-                  selectedLineId={lineTuneSelection?.lineId ?? null}
-                  selectedPart={lineTuneSelection?.part ?? "label"}
-                  onSelectLine={(lineId, part) =>
-                    setLineTuneSelection({ lineId, part })
+                  onSave={saveLowesProgress}
+                  saveStatus={lowesSaveStatus}
+                  selectedLineId={
+                    lineTuneSelection[lineTuneSelection.length - 1]?.lineId ??
+                    null
                   }
+                  selectedPart={
+                    lineTuneSelection[lineTuneSelection.length - 1]?.part ??
+                    "label"
+                  }
+                  onSelectLine={(lineId, part) => selectLinePart(lineId, part, false)}
                   onLineAdjust={(map) =>
                     setLowes((current) => ({ ...current, lineAdjust: map }))
                   }

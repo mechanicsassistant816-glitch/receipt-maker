@@ -8,6 +8,7 @@ import {
   type LowesReceiptStyle,
   type LowesTender,
 } from "./lowes";
+import { downloadLowesLayoutBackup } from "./lubbockLiveBaked";
 
 type Props = {
   data: LowesData;
@@ -16,6 +17,8 @@ type Props = {
   onDownload: () => void;
   onReset: () => void;
   onResetLayout: () => void;
+  onSave: () => void;
+  saveStatus?: string | null;
   onStyleChange: (style: LowesReceiptStyle) => void;
   onRandomize: () => void;
   printBusy?: boolean;
@@ -58,6 +61,8 @@ export function LowesEditor({
   onDownload,
   onReset,
   onResetLayout,
+  onSave,
+  saveStatus = null,
   onStyleChange,
   onRandomize,
   printBusy = false,
@@ -78,6 +83,14 @@ export function LowesEditor({
       </header>
 
       <div className="actions">
+        <button
+          type="button"
+          className="btn primary"
+          onClick={onSave}
+          title="Writes layout, line tune, and scan overlay to browser storage (Ctrl+S). Also auto-saves as you edit."
+        >
+          Save progress
+        </button>
         <button type="button" className="btn primary" onClick={onDownload}>
           Download PNG
         </button>
@@ -98,6 +111,13 @@ export function LowesEditor({
         <button type="button" className="btn ghost" onClick={onResetLayout}>
           Reset layout
         </button>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => downloadLowesLayoutBackup(data)}
+        >
+          Download layout backup
+        </button>
         {data.receiptStyle === "lubbock-live" ? (
           <button
             type="button"
@@ -108,6 +128,11 @@ export function LowesEditor({
           </button>
         ) : null}
       </div>
+      {saveStatus ? (
+        <p className="save-status ok" role="status">
+          {saveStatus}
+        </p>
+      ) : null}
       {printerStatus ? (
         <p className={`printer-status ${printerConnected ? "ok" : "bad"}`}>
           {printerStatus}

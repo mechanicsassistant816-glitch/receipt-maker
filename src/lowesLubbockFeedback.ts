@@ -1,4 +1,12 @@
-export const LW_LUBBOCK_FEEDBACK_FRAME_CH = 42;
+/** Width of top/bottom rules and side-rail box (scan ~42; extra spread for rail gap). */
+export const LW_LUBBOCK_FEEDBACK_FRAME_CH = 44;
+
+/** Space between vertical * rails and interior copy. */
+export const LW_LUBBOCK_FEEDBACK_RAIL_GAP_CH = 1.25;
+
+/** Vertical spacing between stacked * on each side rail. */
+export const LW_LUBBOCK_FEEDBACK_RAIL_LINE_STEP_EM = 1.22;
+export const LW_LUBBOCK_FEEDBACK_RAIL_STAR_GAP_EM = 0.2;
 
 /** Scan copy: two spaces between YOUR and ID. */
 export const LW_LUBBOCK_YOUR_ID_LABEL = "YOUR  ID #";
