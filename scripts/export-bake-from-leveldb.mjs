@@ -15,46 +15,53 @@ const ldb =
     "Cursor/Partitions/cursor-browser/Local Storage/leveldb",
   );
 
-const key = "receipt-maker:lowes-v6-lubbock-live";
-let best = null;
+const LOWES_KEY = "receipt-maker:lowes-v6-lubbock-live";
+const OVERLAY_KEY = "receipt-maker:overlay-lowes-lubbock-v4";
 
-for (const f of fs.readdirSync(ldb)) {
-  if (!/\.(ldb|log)$/.test(f)) continue;
-  const s = fs.readFileSync(path.join(ldb, f)).toString("latin1");
-  let from = 0;
-  while (true) {
-    const k = s.indexOf(key, from);
-    if (k < 0) break;
-    const j = s.indexOf("{", k);
-    if (j >= 0 && j - k < 120) {
-      let depth = 0;
-      let end = -1;
-      for (let n = j; n < Math.min(s.length, j + 5_000_000); n++) {
-        if (s[n] === "{") depth++;
-        else if (s[n] === "}") {
-          depth--;
-          if (!depth) {
-            end = n + 1;
-            break;
+function bestJsonForKey(ldbDir, storageKey) {
+  let best = null;
+  for (const f of fs.readdirSync(ldbDir)) {
+    if (!/\.(ldb|log)$/.test(f)) continue;
+    const s = fs.readFileSync(path.join(ldbDir, f)).toString("latin1");
+    let from = 0;
+    while (true) {
+      const k = s.indexOf(storageKey, from);
+      if (k < 0) break;
+      const j = s.indexOf("{", k);
+      if (j >= 0 && j - k < 160) {
+        let depth = 0;
+        let end = -1;
+        for (let n = j; n < Math.min(s.length, j + 5_000_000); n++) {
+          if (s[n] === "{") depth++;
+          else if (s[n] === "}") {
+            depth--;
+            if (!depth) {
+              end = n + 1;
+              break;
+            }
+          }
+        }
+        if (end > j) {
+          const raw = s.slice(j, end);
+          try {
+            const o = JSON.parse(raw);
+            if (!best || raw.length > best.len) best = { o, len: raw.length, file: f };
+          } catch {
+            /* skip */
           }
         }
       }
-      if (end > j) {
-        const raw = s.slice(j, end);
-        try {
-          const o = JSON.parse(raw);
-          if (!best || raw.length > best.len) best = { o, len: raw.length, file: f };
-        } catch {
-          /* skip */
-        }
-      }
+      from = k + 1;
     }
-    from = k + 1;
   }
+  return best;
 }
 
+const best = bestJsonForKey(ldb, LOWES_KEY);
+const overlayBest = bestJsonForKey(ldb, OVERLAY_KEY);
+
 if (!best) {
-  console.error("No", key, "in", ldb);
+  console.error("No", LOWES_KEY, "in", ldb);
   process.exit(1);
 }
 
@@ -64,6 +71,7 @@ const payload = {
   capturedAt: new Date().toISOString(),
   source: best.file,
   lowes: best.o,
+  overlay: overlayBest?.o,
 };
 
 fs.writeFileSync(out, JSON.stringify(payload, null, 2));

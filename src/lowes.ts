@@ -5,7 +5,12 @@ import {
   sanitizeLubbockLineAdjust,
   type LineAdjustMap,
 } from "./lineAdjust";
-import { applyLubbockLiveBakedDefaults } from "./lubbockLiveBaked";
+import {
+  applyLubbockLiveBakedDefaults,
+  getBakedLowesPartial,
+  markLubbockBakeApplied,
+  shouldApplyShippedLubbockBake,
+} from "./lubbockLiveBaked";
 import {
   DEFAULT_LAYOUT,
   sanitizeLubbockLiveLayout,
@@ -653,6 +658,17 @@ function mergeStoredLowes(
 export function loadLowesForStyle(style: LowesReceiptStyle): LowesData {
   try {
     const raw = localStorage.getItem(storageKey(style));
+    if (
+      style === "lubbock-live" &&
+      shouldApplyShippedLubbockBake(raw)
+    ) {
+      const baked = getBakedLowesPartial();
+      if (baked) {
+        const data = mergeStoredLowes(baked, style);
+        markLubbockBakeApplied();
+        return data;
+      }
+    }
     if (!raw) return lowesSampleForStyle(style);
     const parsed = JSON.parse(raw) as Partial<LowesData>;
     return mergeStoredLowes(parsed, style);

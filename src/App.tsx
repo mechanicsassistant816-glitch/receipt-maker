@@ -22,6 +22,10 @@ import {
 import { HomeDepotEditor } from "./HomeDepotEditor";
 import { HomeDepotPreview } from "./HomeDepotPreview";
 import { LowesEditor } from "./LowesEditor";
+import {
+  bakedOverlayDefaults,
+  shouldApplyShippedLubbockBake,
+} from "./lubbockLiveBaked";
 import { LowesPreview } from "./LowesPreview";
 import { ReceiptPreview } from "./ReceiptPreview";
 import {
@@ -202,12 +206,53 @@ function defaultOverlay(template: TemplateId): OverlayState {
   return base;
 }
 
+function parseOverlayPartial(
+  template: TemplateId,
+  parsed: Partial<OverlayState>,
+): OverlayState {
+  return {
+    on: parsed.on === true,
+    opacity: clamp(Number(parsed.opacity) || 0.51, 0, 1),
+    x: clamp(Number(parsed.x) || 0, -120, 120),
+    y: clamp(
+      Number.isFinite(Number(parsed.y))
+        ? Number(parsed.y)
+        : template === "lowes"
+          ? -22
+          : 0,
+      -120,
+      120,
+    ),
+    scale: clamp(Number(parsed.scale) || 100, 40, 220),
+    rotate: clamp(Number(parsed.rotate) || 0, -15, 15),
+    dragScan: parsed.dragScan === true,
+    blendMode:
+      parsed.blendMode === "normal" ||
+      parsed.blendMode === "multiply" ||
+      parsed.blendMode === "difference" ||
+      parsed.blendMode === "anaglyph"
+        ? parsed.blendMode
+        : overlayModeDefaults().blendMode,
+    grid: parsed.grid === true,
+    wipe: clamp(Number(parsed.wipe) ?? 100, 0, 100),
+  };
+}
+
 function loadOverlay(
   template: TemplateId = "walmart",
   hdStyle: HomeDepotReceiptStyle = "retail",
   lwStyle: LowesReceiptStyle = "lubbock-live",
 ): OverlayState {
   try {
+    if (template === "lowes" && lwStyle === "lubbock-live") {
+      const lowesRaw = localStorage.getItem("receipt-maker:lowes-v6-lubbock-live");
+      if (shouldApplyShippedLubbockBake(lowesRaw)) {
+        const baked = bakedOverlayDefaults();
+        if (baked) {
+          return parseOverlayPartial(template, baked as Partial<OverlayState>);
+        }
+      }
+    }
     let key = overlayStorageKey(template, hdStyle, lwStyle);
     let raw = localStorage.getItem(key);
     if (!raw && template === "lowes" && lwStyle === "lubbock-live") {
@@ -216,35 +261,16 @@ function loadOverlay(
         localStorage.getItem(LW_OVERLAY_LEGACY_KEY);
     }
     if (!raw) {
+      if (template === "lowes" && lwStyle === "lubbock-live") {
+        const baked = bakedOverlayDefaults();
+        if (baked) {
+          return parseOverlayPartial(template, baked);
+        }
+      }
       return defaultOverlay(template);
     }
     const parsed = JSON.parse(raw) as Partial<OverlayState>;
-    return {
-      on: parsed.on === true,
-      opacity: clamp(Number(parsed.opacity) || 0.51, 0, 1),
-      x: clamp(Number(parsed.x) || 0, -120, 120),
-      y: clamp(
-        Number.isFinite(Number(parsed.y))
-          ? Number(parsed.y)
-          : template === "lowes"
-            ? -22
-            : 0,
-        -120,
-        120,
-      ),
-      scale: clamp(Number(parsed.scale) || 100, 40, 220),
-      rotate: clamp(Number(parsed.rotate) || 0, -15, 15),
-      dragScan: parsed.dragScan === true,
-      blendMode:
-        parsed.blendMode === "normal" ||
-        parsed.blendMode === "multiply" ||
-        parsed.blendMode === "difference" ||
-        parsed.blendMode === "anaglyph"
-          ? parsed.blendMode
-          : overlayModeDefaults().blendMode,
-      grid: parsed.grid === true,
-      wipe: clamp(Number(parsed.wipe) ?? 100, 0, 100),
-    };
+    return parseOverlayPartial(template, parsed);
   } catch {
     return {
       on: false,
